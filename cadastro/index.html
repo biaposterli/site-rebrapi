@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastre sua ação ou material · Rebrapi</title>
+<meta name="description" content="Cadastre a ação do seu grupo no mapa da Rebrapi ou compartilhe um material educativo sobre parasitoses intestinais.">
+<script>
+  // Faz os caminhos "assets/..." apontarem para a raiz do site, abrindo em /cadastro ou /cadastro/.
+  document.write('<base href="' + location.pathname.replace(/cadastro\/?(index\.html)?$/, '') + '">');
+</script>
+<link rel="icon" href="assets/img/logos/rebrapi-colorido-sem-nome.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --creme: #F3EBE0; --creme-claro: #FBF7F1; --creme-fundo: #E9DFD0;
+    --azul: #214150; --azul-escuro: #17303B; --vinho: #8C2F2E; --vinho-claro: #D98A82;
+    --verde: #336E52; --cinza: #989D9B; --texto-suave: #5A6668; --linha: #D8CCBA;
+    --fonte: "Garet", "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --raio: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--creme); color: var(--azul); font: 17px/1.6 var(--fonte); -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; display: block; }
+  a { color: var(--verde); text-underline-offset: 3px; }
+  a:hover { color: var(--vinho); }
+  h1, h2, h3 { margin: 0; line-height: 1.12; font-weight: 700; text-wrap: balance; }
+  .wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
+  [hidden] { display: none !important; }
+
+  .topo { background: var(--azul); }
+  .topo .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
+  .marca { color: var(--creme); font-weight: 700; text-decoration: none; }
+  .marca img { height: 34px; width: auto; }
+  .topo a.voltar { color: var(--creme); font-weight: 500; font-size: .95rem; text-decoration: none; }
+  .topo a.voltar:hover { text-decoration: underline; color: var(--creme); }
+
+  .heroi { position: relative; overflow: hidden; background: var(--creme) url("assets/img/patterns/pattern-ondas-creme.svg") 0 0 / 240px repeat; }
+  .heroi .wrap { position: relative; padding-block: 56px 48px; }
+  .olho { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vinho); margin: 0; }
+  .heroi h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.01em; margin: 14px 0 16px; max-width: 20ch; }
+  .lead { font-size: 1.15rem; max-width: 60ch; margin: 0; }
+  .passos { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 26px 0 0; padding: 0; list-style: none; font-size: .95rem; font-weight: 500; }
+  .passos li { display: flex; align-items: center; gap: 10px; }
+  .passos b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--azul); color: var(--creme); font-size: .85rem; }
+
+  .conteudo { background: var(--creme-fundo); padding-block: 48px 72px; }
+  .grade { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .bloco { background: var(--creme-claro); border-radius: var(--raio); padding: 28px; margin: 0 0 20px; border: 0; box-shadow: 0 1px 0 var(--linha), 0 10px 28px rgba(33, 65, 80, .08); }
+  .bloco legend { float: left; width: 100%; padding: 0; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 700; }
+  .bloco legend b { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--vinho); color: var(--creme); font-size: .95rem; }
+  .bloco legend + * { clear: both; }
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .campo { display: grid; gap: 6px; min-width: 0; }
+  .campo.inteiro { grid-column: 1 / -1; }
+  label, .rotulo { font-weight: 700; font-size: .95rem; }
+  .opcional { font-weight: 400; color: var(--texto-suave); }
+  .ajuda { font-size: .85rem; color: var(--texto-suave); margin: 0; }
+  input[type=text], input[type=email], input[type=tel], input[type=url], select, textarea {
+    width: 100%; font: 400 1rem var(--fonte); color: var(--azul); background: #fff;
+    border: 1.5px solid var(--linha); border-radius: 10px; padding: 12px 14px;
+  }
+  textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
+  select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23214150' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; padding-right: 40px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgba(33, 65, 80, .15); }
+  .invalido { border-color: var(--vinho) !important; box-shadow: 0 0 0 3px rgba(140, 47, 46, .12) !important; }
+  .contador { font-size: .8rem; color: var(--texto-suave); text-align: right; }
+
+  .tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tipo { position: relative; display: grid; gap: 4px; padding: 16px 18px 16px 50px; border: 1.5px solid var(--linha); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 400; }
+  .tipo input { position: absolute; left: 18px; top: 19px; width: 18px; height: 18px; accent-color: var(--verde); margin: 0; }
+  .tipo strong { font-size: 1rem; }
+  .tipo span { font-size: .85rem; color: var(--texto-suave); line-height: 1.4; }
+  .tipo:has(input:checked) { border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); background: #F1F7F3; }
+  .tipos.invalido { outline: 2px solid var(--vinho); outline-offset: 4px; border-radius: 12px; }
+
+  .marcar { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; font-size: .95rem; line-height: 1.45; cursor: pointer; }
+  .marcar input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--verde); }
+  .armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .enviar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .botao { display: inline-flex; align-items: center; gap: 8px; font: 700 1rem var(--fonte); padding: 14px 24px; border-radius: var(--raio); border: 2px solid transparent; cursor: pointer; text-decoration: none; }
+  .botao-primario { background: var(--vinho); color: var(--creme); }
+  .botao-primario:hover { filter: brightness(1.08); color: var(--creme); }
+  .botao-primario:disabled { opacity: .6; cursor: wait; }
+  .botao-contorno { border-color: var(--azul); color: var(--azul); background: transparent; }
+  .botao-contorno:hover { background: var(--azul); color: var(--creme); }
+  .mensagem { margin: 0; font-size: .95rem; }
+  .mensagem.erro { color: var(--vinho); font-weight: 500; }
+
+  .lateral { position: sticky; top: 20px; display: grid; gap: 16px; }
+  .previa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .previa-titulo h2 { font-size: 1.15rem; }
+  .ao-vivo { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); display: inline-flex; align-items: center; gap: 6px; }
+  .ao-vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); }
+  .iniciativa { background: var(--creme-claro); border-radius: var(--raio); padding: 18px 20px; display: grid; gap: 6px; border-top: 5px solid var(--verde); box-shadow: 0 1px 0 var(--linha), 0 10px 28px rgba(33, 65, 80, .08); }
+  .iniciativa h3 { font-size: 1.1rem; }
+  .iniciativa p { margin: 0; }
+  .iniciativa .local { font-size: .85rem; color: var(--texto-suave); }
+  .etiqueta { display: inline-block; justify-self: start; font: 700 .72rem/1 var(--fonte); letter-spacing: .07em; text-transform: uppercase; padding: 7px 11px; border-radius: 999px; background: var(--verde); color: var(--creme); }
+  .nota { background: var(--azul); color: var(--creme); border-radius: var(--raio); padding: 20px 22px; font-size: .92rem; line-height: 1.5; }
+  .nota h3 { font-size: 1rem; margin-bottom: 8px; }
+  .nota p { margin: 0 0 8px; }
+  .nota p:last-child { margin: 0; }
+
+  .sucesso { text-align: center; padding: 48px 28px; }
+  .sucesso .selo { width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%; background: var(--verde); display: grid; place-items: center; }
+  .sucesso h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); margin-bottom: 12px; }
+  .sucesso p { max-width: 52ch; margin: 0 auto 24px; color: var(--texto-suave); }
+
+  .rodape { background: var(--azul-escuro); color: #C9D1D3; padding-block: 40px; font-size: .95rem; }
+  .rodape .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .rodape img { height: 56px; width: auto; }
+  .rodape p { margin: 0; max-width: 46ch; }
+  .rodape a { color: var(--creme); }
+
+  .abas-form { display: flex; gap: 4px; position: relative; margin-top: 8px; overflow-x: auto; }
+  .aba-form { background: transparent; border: 0; padding: 14px 22px; border-radius: 14px 14px 0 0; font: 700 1rem var(--fonte); color: var(--azul); cursor: pointer; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .aba-form svg { flex: none; }
+  .aba-form[aria-selected=true] { background: var(--creme-fundo); }
+  .aba-form:not([aria-selected=true]):hover { background: rgba(233, 223, 208, .6); }
+  .heroi .wrap.abas-form { padding-block: 0; }
+
+  .publicos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .publico { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1.5px solid var(--linha); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 500; }
+  .publico input { width: 18px; height: 18px; margin: 0; accent-color: var(--verde); }
+  .publico:has(input:checked) { border-color: var(--verde); background: #F1F7F3; box-shadow: inset 0 0 0 1px var(--verde); }
+  .publicos.invalido { outline: 2px solid var(--vinho); outline-offset: 4px; border-radius: 12px; }
+
+  .material-previa { background: var(--creme-claro); border-radius: var(--raio); padding: 22px; display: flex; gap: 18px; align-items: flex-start; box-shadow: 0 1px 0 var(--linha), 0 10px 28px rgba(33, 65, 80, .08); }
+  .material-previa .selo-formato { flex: none; width: 58px; height: 72px; border-radius: 8px; background: var(--azul); color: var(--creme); display: grid; place-items: center; font-weight: 700; font-size: .78rem; letter-spacing: .05em; }
+  .material-previa .info { display: grid; gap: 6px; min-width: 0; }
+  .material-previa h3 { font-size: 1.1rem; }
+  .material-previa p { margin: 0; }
+  .material-previa .meta { font-size: .85rem; color: var(--texto-suave); }
+  .material-previa .acao { font-weight: 700; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
+  .vazio { color: var(--cinza); font-style: italic; }
+  .onde { font-size: .85rem; color: var(--texto-suave); margin: 0; }
+
+  @media (max-width: 900px) {
+    .grade { grid-template-columns: 1fr; }
+    .lateral { position: static; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .campos, .tipos, .publicos { grid-template-columns: 1fr; }
+    .bloco { padding: 22px 18px; }
+    .heroi .wrap { padding-block: 40px 36px; }
+    .enviar .botao { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="./"><img src="assets/img/logos/rebrapi-branco-com-nome-ao-lado.svg" alt="Rebrapi · Rede Brasileira de Parasitoses Intestinais" width="126" height="34" onerror="this.replaceWith(document.createTextNode('Rebrapi'))"></a>
+    <a class="voltar" href="./">Voltar ao site</a>
+  </div>
+</header>
+
+<section class="heroi">
+  <div class="wrap">
+    <p class="olho" id="h-olho">Mapa de iniciativas</p>
+    <h1 id="h-titulo">Coloque a ação do seu grupo no mapa da Rebrapi</h1>
+    <p class="lead" id="h-lead">Cadastre projetos de pesquisa e de extensão sobre parasitoses intestinais. O mapa mostra quem está fazendo o quê em cada estado e ajuda grupos a se encontrarem.</p>
+    <ol class="passos">
+      <li><b>1</b> Você preenche</li>
+      <li><b>2</b> A equipe revisa</li>
+      <li><b>3</b> <span id="h-passo3">A ação aparece no mapa</span></li>
+    </ol>
+  </div>
+  <div class="wrap abas-form" role="tablist" aria-label="O que você quer enviar">
+    <button class="aba-form" type="button" role="tab" id="tab-acao" aria-selected="true" aria-controls="aba-acao">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+      Cadastrar ação</button>
+    <button class="aba-form" type="button" role="tab" id="tab-material" aria-selected="false" aria-controls="aba-material">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+      Enviar material</button>
+  </div>
+</section>
+
+<main class="conteudo">
+  <div class="wrap grade" id="aba-acao" role="tabpanel" aria-labelledby="tab-acao">
+    <div>
+      <form id="form" novalidate>
+        <fieldset class="bloco">
+          <legend><b>1</b> Sobre a ação</legend>
+          <div class="campos">
+            <div class="campo inteiro">
+              <label for="titulo">Nome da ação</label>
+              <input type="text" id="titulo" maxlength="140" required placeholder="Ex.: Oficinas de prevenção em escolas da zona norte">
+            </div>
+            <div class="campo inteiro">
+              <span class="rotulo" id="rotulo-tipo">Tipo</span>
+              <div class="tipos" role="radiogroup" aria-labelledby="rotulo-tipo" id="tipos">
+                <label class="tipo"><input type="radio" name="tipo" value="extensao" required><strong>Extensão</strong><span>Ações com a comunidade, ensino e trabalho junto aos serviços de saúde.</span></label>
+                <label class="tipo"><input type="radio" name="tipo" value="pesquisa"><strong>Pesquisa</strong><span>Estudos de prevalência, diagnóstico, fatores de risco e outros.</span></label>
+              </div>
+            </div>
+            <div class="campo inteiro">
+              <label for="descricao">Descrição</label>
+              <textarea id="descricao" maxlength="200" required placeholder="O que vocês fazem, com quem e onde. Escreva para alguém de fora da área entender."></textarea>
+              <div class="contador"><span id="conta">0</span>/200</div>
+            </div>
+            <div class="campo">
+              <label for="periodo">Período <span class="opcional">(opcional)</span></label>
+              <input type="text" id="periodo" maxlength="60" placeholder="Ex.: 2024 até hoje">
+            </div>
+            <div class="campo">
+              <label for="publico">Público <span class="opcional">(opcional)</span></label>
+              <input type="text" id="publico" maxlength="120" placeholder="Ex.: crianças de 4 a 6 anos e famílias">
+            </div>
+            <div class="campo inteiro">
+              <label for="link">Página da ação <span class="opcional">(opcional)</span></label>
+              <input type="url" id="link" maxlength="300" placeholder="Site, Instagram ou página institucional">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="bloco">
+          <legend><b>2</b> Onde acontece</legend>
+          <div class="campos">
+            <div class="campo">
+              <label for="uf">Estado</label>
+              <select id="uf" required><option value="">Escolha</option></select>
+            </div>
+            <div class="campo">
+              <label for="cidade">Cidade</label>
+              <input type="text" id="cidade" maxlength="80" required>
+            </div>
+            <div class="campo inteiro">
+              <label for="instituicao">Instituição</label>
+              <input type="text" id="instituicao" maxlength="140" required placeholder="Ex.: Universidade Federal do Rio Grande do Norte (UFRN)">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="bloco">
+          <legend><b>3</b> Quem está cadastrando</legend>
+          <p class="ajuda" style="margin-bottom:18px">Estes dados ficam só com a equipe da Rebrapi, para tirar dúvidas sobre o cadastro. Não aparecem no site.</p>
+          <div class="campos">
+            <div class="campo">
+              <label for="nome">Seu nome</label>
+              <input type="text" id="nome" maxlength="120" required autocomplete="name">
+            </div>
+            <div class="campo">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" maxlength="120" required autocomplete="email">
+            </div>
+            <div class="campo">
+              <label for="telefone">Telefone <span class="opcional">(opcional)</span></label>
+              <input type="tel" id="telefone" maxlength="40" autocomplete="tel">
+            </div>
+            <div class="campo">
+              <label for="vinculo">Relação com a Rebrapi</label>
+              <select id="vinculo">
+                <option>Faço parte da rede</option>
+                <option>Ainda não faço parte</option>
+                <option>Grupo parceiro</option>
+              </select>
+            </div>
+            <div class="campo inteiro">
+              <label class="marcar"><input type="checkbox" id="autorizaContato"> Quero mostrar um contato público na ficha da ação, para outras pessoas procurarem o grupo.</label>
+            </div>
+            <div class="campo inteiro" id="campo-contato" hidden>
+              <label for="contatoPublico">Contato público</label>
+              <input type="text" id="contatoPublico" maxlength="120" placeholder="E-mail ou perfil do grupo">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="armadilha" aria-hidden="true">
+          <label for="siteweb">Não preencha</label><input type="text" id="siteweb" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="bloco">
+          <label class="marcar" style="margin-bottom:22px"><input type="checkbox" id="consentimento" required> Autorizo a Rebrapi a publicar no site as informações da ação e a guardar meus dados de contato para falar sobre este cadastro.</label>
+          <div class="enviar">
+            <button class="botao botao-primario" type="submit" id="botao-enviar">Enviar para revisão</button>
+            <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </form>
+
+      <div class="bloco sucesso" id="sucesso" hidden tabindex="-1">
+        <div class="selo"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F3EBE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>Recebemos sua ação</h2>
+        <p>A equipe da Rebrapi vai revisar o cadastro e, se precisar, entra em contato pelo e-mail informado. Depois da revisão, a ação aparece no mapa.</p>
+        <button class="botao botao-contorno" type="button" id="outra">Cadastrar outra ação</button>
+      </div>
+    </div>
+
+    <aside class="lateral" aria-label="Prévia">
+      <div class="previa-titulo"><h2>Assim ela aparece no mapa</h2><span class="ao-vivo">Prévia</span></div>
+      <article class="iniciativa">
+        <span class="etiqueta" id="p-tipo">Tipo</span>
+        <h3 id="p-titulo">Nome da ação</h3>
+        <p class="local" id="p-local">Cidade · UF · Instituição</p>
+        <p id="p-descricao">A descrição aparece aqui.</p>
+        <p class="local" id="p-periodo" hidden></p>
+        <p class="local" id="p-publico" hidden></p>
+        <p class="local" id="p-link" hidden><a href="#" onclick="return false">Página oficial</a></p>
+        <p class="local" id="p-contato" hidden></p>
+      </article>
+      <div class="nota">
+        <h3>Antes de enviar</h3>
+        <p>Cadastre uma ação por vez. Se o grupo tem mais de uma frente, envie cada uma separadamente.</p>
+        <p>Para corrigir algo depois do envio, escreva para a equipe da Rebrapi.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="wrap grade" id="aba-material" role="tabpanel" aria-labelledby="tab-material" hidden>
+    <div>
+      <form id="form-m" novalidate>
+        <fieldset class="bloco">
+          <legend><b>1</b> Sobre o material</legend>
+          <div class="campos">
+            <div class="campo inteiro">
+              <label for="m-titulo">Título</label>
+              <input type="text" id="m-titulo" maxlength="160" required placeholder="Ex.: Cartilha sobre prevenção de verminoses">
+            </div>
+            <div class="campo">
+              <label for="m-formato">Formato</label>
+              <select id="m-formato" required>
+                <option value="">Escolha</option>
+                <option>PDF</option><option>Vídeo</option><option>Slides</option><option>Jogo</option><option value="Página">Página na internet</option><option>Outro</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="m-autoria">Autoria e créditos <span class="opcional">(opcional)</span></label>
+              <input type="text" id="m-autoria" maxlength="120" placeholder="Ex.: Equipe do projeto X, UFRN">
+            </div>
+            <div class="campo inteiro">
+              <label for="m-descricao">Descrição</label>
+              <textarea id="m-descricao" maxlength="300" required placeholder="Para que serve e como usar. Ex.: para colar na sala de espera, para uma aula de 50 minutos…"></textarea>
+              <div class="contador"><span id="m-conta">0</span>/300</div>
+            </div>
+            <div class="campo inteiro">
+              <label for="m-link">Link do material</label>
+              <input type="url" id="m-link" maxlength="400" required placeholder="https://drive.google.com/…">
+              <p class="ajuda">Coloque o arquivo no Google Drive, clique em <b>Compartilhar</b> e escolha <b>"Qualquer pessoa com o link"</b>. Depois copie e cole o link aqui. Também vale link do YouTube, do Canva ou de outra página.</p>
+            </div>
+            <div class="campo inteiro">
+              <span class="rotulo" id="rotulo-publicos">Para quem é</span>
+              <div class="publicos" id="m-publicos" role="group" aria-labelledby="rotulo-publicos">
+                <label class="publico"><input type="checkbox" id="m-comunidade"> Comunidade</label>
+                <label class="publico"><input type="checkbox" id="m-professores"> Professores</label>
+                <label class="publico"><input type="checkbox" id="m-saude"> Equipes de saúde</label>
+              </div>
+              <p class="ajuda">Marque um ou mais. Cada público tem a sua aba na página de materiais do site.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="bloco">
+          <legend><b>2</b> Quem está enviando</legend>
+          <p class="ajuda" style="margin-bottom:18px">Estes dados ficam só com a equipe da Rebrapi, para tirar dúvidas sobre o material. Não aparecem no site.</p>
+          <div class="campos">
+            <div class="campo">
+              <label for="m-nome">Seu nome</label>
+              <input type="text" id="m-nome" maxlength="120" required autocomplete="name">
+            </div>
+            <div class="campo">
+              <label for="m-email">E-mail</label>
+              <input type="email" id="m-email" maxlength="120" required autocomplete="email">
+            </div>
+            <div class="campo">
+              <label for="m-instituicao">Instituição <span class="opcional">(opcional)</span></label>
+              <input type="text" id="m-instituicao" maxlength="140">
+            </div>
+            <div class="campo">
+              <label for="m-vinculo">Relação com a Rebrapi</label>
+              <select id="m-vinculo">
+                <option>Faço parte da rede</option>
+                <option>Ainda não faço parte</option>
+                <option>Grupo parceiro</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="m-telefone">Telefone <span class="opcional">(opcional)</span></label>
+              <input type="tel" id="m-telefone" maxlength="40" autocomplete="tel">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="armadilha" aria-hidden="true">
+          <label for="m-siteweb">Não preencha</label><input type="text" id="m-siteweb" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="bloco">
+          <label class="marcar" style="margin-bottom:14px"><input type="checkbox" id="m-direitos"> O material é de autoria minha ou do meu grupo, ou tenho autorização para compartilhá-lo.</label>
+          <label class="marcar" style="margin-bottom:22px"><input type="checkbox" id="m-consentimento"> Autorizo a Rebrapi a divulgar o material no site, com os créditos informados, e a guardar meus dados de contato para falar sobre este envio.</label>
+          <div class="enviar">
+            <button class="botao botao-primario" type="submit" id="m-enviar">Enviar para revisão</button>
+            <p class="mensagem" id="m-mensagem" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </form>
+
+      <div class="bloco sucesso" id="m-sucesso" hidden tabindex="-1">
+        <div class="selo"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F3EBE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>Recebemos seu material</h2>
+        <p>A equipe da Rebrapi vai abrir o link, conferir o conteúdo e, se precisar, entra em contato pelo e-mail informado. Depois da revisão, o material aparece na biblioteca do site.</p>
+        <button class="botao botao-contorno" type="button" id="m-outro">Enviar outro material</button>
+      </div>
+    </div>
+
+    <aside class="lateral" aria-label="Prévia do material">
+      <div class="previa-titulo"><h2>Assim ele aparece no site</h2><span class="ao-vivo">Prévia</span></div>
+      <article class="material-previa">
+        <span class="selo-formato" id="mp-formato">PDF</span>
+        <div class="info">
+          <h3 id="mp-titulo">Título do material</h3>
+          <p id="mp-descricao">A descrição aparece aqui.</p>
+          <p class="meta" id="mp-autoria" hidden></p>
+          <span class="acao" id="mp-acao">Baixar PDF</span>
+        </div>
+      </article>
+      <p class="onde" id="mp-onde">Escolha para quem é o material.</p>
+      <div class="nota">
+        <h3>Antes de enviar</h3>
+        <p>Confira se o link abre numa janela anônima do navegador: se pedir login, o compartilhamento ainda está fechado.</p>
+        <p>Envie um material por vez.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <img src="assets/img/logos/rebrapi-branco-com-nome-embaixo.svg" alt="Rebrapi" width="162" height="56" onerror="this.remove()">
+    <p>Rebrapi · Rede Brasileira de Parasitoses Intestinais. Pesquisa, educação em saúde e comunicação sobre parasitoses intestinais no Brasil.</p>
+  </div>
+</footer>
+
+<script>
+  // Cole aqui o mesmo endereço do serviço de dados usado em admin/index.html (termina em /exec).
+  var API = "COLE_AQUI_O_ENDERECO_DO_APPS_SCRIPT";
+
+  var DEMO = API.indexOf("COLE_AQUI") >= 0;
+  var ESTADOS = [["AC","Acre"],["AL","Alagoas"],["AP","Amapá"],["AM","Amazonas"],["BA","Bahia"],["CE","Ceará"],["DF","Distrito Federal"],["ES","Espírito Santo"],["GO","Goiás"],["MA","Maranhão"],["MT","Mato Grosso"],["MS","Mato Grosso do Sul"],["MG","Minas Gerais"],["PA","Pará"],["PB","Paraíba"],["PR","Paraná"],["PE","Pernambuco"],["PI","Piauí"],["RJ","Rio de Janeiro"],["RN","Rio Grande do Norte"],["RS","Rio Grande do Sul"],["RO","Rondônia"],["RR","Roraima"],["SC","Santa Catarina"],["SP","São Paulo"],["SE","Sergipe"],["TO","Tocantins"]];
+
+  var form = document.getElementById("form");
+  var $ = function (id) { return document.getElementById(id); };
+
+  /** Envia para o serviço de dados. Responde { ok } ou { ok:false, erro }. */
+  function enviar(acao, dados) {
+    if (DEMO) return new Promise(function (ok) { setTimeout(function () { ok({ ok: true }); }, 600); });
+    return fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ acao: acao, dados: dados })
+    }).then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
+
+  ESTADOS.forEach(function (e) {
+    var o = document.createElement("option"); o.value = e[0]; o.textContent = e[1]; $("uf").appendChild(o);
+  });
+
+  // ---------- prévia ao vivo ----------
+  function valor(id) { return ($(id).value || "").trim(); }
+  function tipoEscolhido() { var r = form.querySelector("input[name=tipo]:checked"); return r ? r.value : ""; }
+  function texto(el, t, vazio) { el.textContent = t || vazio; el.classList.toggle("vazio", !t); }
+  function previa() {
+    var tipo = tipoEscolhido();
+    $("p-tipo").textContent = tipo === "pesquisa" ? "Pesquisa" : tipo === "extensao" ? "Extensão" : "Tipo";
+    texto($("p-titulo"), valor("titulo"), "Nome da ação");
+    $("p-local").textContent = [valor("cidade") || "Cidade", valor("uf") || "UF", valor("instituicao") || "Instituição"].join(" · ");
+    texto($("p-descricao"), valor("descricao"), "A descrição aparece aqui.");
+    [["periodo", "Período: "], ["publico", "Público: "]].forEach(function (c) {
+      var v = valor(c[0]); $("p-" + c[0]).hidden = !v; $("p-" + c[0]).textContent = c[1] + v;
+    });
+    $("p-link").hidden = !valor("link");
+    var contato = $("autorizaContato").checked ? valor("contatoPublico") : "";
+    $("p-contato").hidden = !contato; $("p-contato").textContent = "Contato: " + contato;
+    $("conta").textContent = $("descricao").value.length;
+  }
+  form.addEventListener("input", previa);
+  form.addEventListener("change", previa);
+  $("autorizaContato").addEventListener("change", function () {
+    $("campo-contato").hidden = !this.checked;
+    if (this.checked) $("contatoPublico").focus();
+  });
+
+  // ---------- validação ----------
+  var OBRIGATORIOS = ["titulo", "descricao", "uf", "cidade", "instituicao", "nome", "email"];
+  function validar() {
+    var primeiro = null;
+    OBRIGATORIOS.forEach(function (id) {
+      var el = $(id), ok = !!el.value.trim() && (id !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
+      el.classList.toggle("invalido", !ok);
+      el.setAttribute("aria-invalid", ok ? "false" : "true");
+      if (!ok && !primeiro) primeiro = el;
+    });
+    var temTipo = !!tipoEscolhido();
+    $("tipos").classList.toggle("invalido", !temTipo);
+    if (!temTipo && !primeiro) primeiro = form.querySelector("input[name=tipo]");
+    if (!$("consentimento").checked && !primeiro) primeiro = $("consentimento");
+    return primeiro;
+  }
+  form.addEventListener("input", function (e) { if (e.target.classList.contains("invalido")) e.target.classList.remove("invalido"); });
+  form.addEventListener("change", function (e) { if (e.target.name === "tipo") $("tipos").classList.remove("invalido"); });
+
+  function mensagem(t, erro) { $("mensagem").textContent = t; $("mensagem").className = "mensagem" + (erro ? " erro" : ""); }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var falta = validar();
+    if (falta) {
+      mensagem(falta === $("consentimento") ? "Marque a autorização para enviar." : "Preencha os campos destacados.", true);
+      falta.focus();
+      return;
+    }
+    var dados = {};
+    ["titulo", "descricao", "periodo", "publico", "link", "uf", "cidade", "instituicao", "nome", "email", "telefone", "vinculo", "contatoPublico", "siteweb"].forEach(function (id) { dados[id] = $(id).value; });
+    dados.tipo = tipoEscolhido();
+    dados.autorizaContato = $("autorizaContato").checked;
+    dados.consentimento = $("consentimento").checked;
+
+    $("botao-enviar").disabled = true; $("botao-enviar").textContent = "Enviando…"; mensagem("");
+    enviar("cadastrarAcao", dados).then(function (r) {
+      $("botao-enviar").disabled = false; $("botao-enviar").textContent = "Enviar para revisão";
+      if (r && r.ok) {
+        form.hidden = true; $("sucesso").hidden = false; $("sucesso").focus();
+        window.scrollTo({ top: $("sucesso").getBoundingClientRect().top + window.scrollY - 20, behavior: "smooth" });
+      } else mensagem((r && r.erro) || "Não foi possível enviar. Tente de novo em instantes.", true);
+    });
+  });
+
+  $("outra").addEventListener("click", function () {
+    form.reset(); $("campo-contato").hidden = true; previa();
+    $("sucesso").hidden = true; form.hidden = false; $("titulo").focus();
+  });
+  previa();
+
+  // ================= abas =================
+  var TEXTOS = {
+    acao: { olho: "Mapa de iniciativas", titulo: "Coloque a ação do seu grupo no mapa da Rebrapi", lead: "Cadastre projetos de pesquisa e de extensão sobre parasitoses intestinais. O mapa mostra quem está fazendo o quê em cada estado e ajuda grupos a se encontrarem.", passo: "A ação aparece no mapa" },
+    material: { olho: "Biblioteca de materiais", titulo: "Compartilhe um material educativo com a rede", lead: "Cartazes, cartilhas, roteiros de aula, vídeos e jogos sobre parasitoses intestinais. Os materiais revisados ficam disponíveis no site para a comunidade, professores e equipes de saúde.", passo: "O material aparece no site" }
+  };
+  function abrirAba(qual) {
+    ["acao", "material"].forEach(function (k) {
+      $("tab-" + k).setAttribute("aria-selected", k === qual ? "true" : "false");
+      $("aba-" + k).hidden = k !== qual;
+    });
+    var t = TEXTOS[qual];
+    $("h-olho").textContent = t.olho; $("h-titulo").textContent = t.titulo; $("h-lead").textContent = t.lead; $("h-passo3").textContent = t.passo;
+    document.title = (qual === "material" ? "Envie um material" : "Cadastre sua ação") + " · Rebrapi";
+  }
+  $("tab-acao").addEventListener("click", function () { abrirAba("acao"); });
+  $("tab-material").addEventListener("click", function () { abrirAba("material"); });
+  // cadastro/?aba=material abre direto o envio de materiais
+  if (/[?&]aba=material/.test(location.search)) abrirAba("material");
+
+  // ================= envio de material =================
+  var formM = $("form-m");
+  var ACOES = { "PDF": "Baixar PDF", "Página": "Ler agora", "Vídeo": "Assistir", "Slides": "Abrir slides", "Jogo": "Abrir", "Outro": "Abrir" };
+  var SELOS = { "PDF": "PDF", "Página": "WEB", "Vídeo": "VÍDEO", "Slides": "SLIDES", "Jogo": "JOGO", "Outro": "LINK" };
+  function previaM() {
+    var f = $("m-formato").value;
+    $("mp-formato").textContent = SELOS[f] || "PDF";
+    $("mp-acao").textContent = ACOES[f] || "Abrir";
+    texto($("mp-titulo"), valor("m-titulo"), "Título do material");
+    texto($("mp-descricao"), valor("m-descricao"), "A descrição aparece aqui.");
+    var a = valor("m-autoria"); $("mp-autoria").hidden = !a; $("mp-autoria").textContent = "Autoria: " + a;
+    var onde = [["m-comunidade", "Comunidade"], ["m-professores", "Professores"], ["m-saude", "Equipes de saúde"]].filter(function (x) { return $(x[0]).checked; }).map(function (x) { return x[1]; });
+    $("mp-onde").textContent = onde.length ? "Aparece na aba: " + onde.join(", ") + "." : "Escolha para quem é o material.";
+    $("m-conta").textContent = $("m-descricao").value.length;
+  }
+  formM.addEventListener("input", previaM);
+  formM.addEventListener("change", previaM);
+  formM.addEventListener("input", function (e) { if (e.target.classList.contains("invalido")) e.target.classList.remove("invalido"); });
+  formM.addEventListener("change", function (e) { if (/m-(comunidade|professores|saude)/.test(e.target.id)) $("m-publicos").classList.remove("invalido"); });
+
+  function linkOk(v) { return /^(https?:\/\/)?[^\s"<>]+\.[^\s"<>]+$/i.test(v); }
+  function validarM() {
+    var primeiro = null;
+    ["m-titulo", "m-formato", "m-descricao", "m-link", "m-nome", "m-email"].forEach(function (id) {
+      var el = $(id), v = el.value.trim();
+      var ok = !!v && (id !== "m-email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) && (id !== "m-link" || linkOk(v));
+      el.classList.toggle("invalido", !ok); el.setAttribute("aria-invalid", ok ? "false" : "true");
+      if (!ok && !primeiro) primeiro = el;
+    });
+    var temPublico = $("m-comunidade").checked || $("m-professores").checked || $("m-saude").checked;
+    $("m-publicos").classList.toggle("invalido", !temPublico);
+    if (!temPublico && !primeiro) primeiro = $("m-comunidade");
+    if (!primeiro && !$("m-direitos").checked) primeiro = $("m-direitos");
+    if (!primeiro && !$("m-consentimento").checked) primeiro = $("m-consentimento");
+    return primeiro;
+  }
+  function mensagemM(t, erro) { $("m-mensagem").textContent = t; $("m-mensagem").className = "mensagem" + (erro ? " erro" : ""); }
+
+  formM.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var falta = validarM();
+    if (falta) {
+      mensagemM(falta === $("m-direitos") || falta === $("m-consentimento") ? "Marque as duas confirmações para enviar." : falta.id === "m-link" ? "Confira o link do material." : "Preencha os campos destacados.", true);
+      falta.focus(); return;
+    }
+    var d = {
+      titulo: valor("m-titulo"), formato: $("m-formato").value, autoria: valor("m-autoria"), descricao: valor("m-descricao"), link: valor("m-link"),
+      comunidade: $("m-comunidade").checked, professores: $("m-professores").checked, saude: $("m-saude").checked,
+      nome: valor("m-nome"), email: valor("m-email"), instituicao: valor("m-instituicao"), vinculo: $("m-vinculo").value, telefone: valor("m-telefone"),
+      siteweb: $("m-siteweb").value, direitos: $("m-direitos").checked, consentimento: $("m-consentimento").checked
+    };
+    $("m-enviar").disabled = true; $("m-enviar").textContent = "Enviando…"; mensagemM("");
+    enviar("enviarMaterial", d).then(function (r) {
+      $("m-enviar").disabled = false; $("m-enviar").textContent = "Enviar para revisão";
+      if (r && r.ok) {
+        formM.hidden = true; $("m-sucesso").hidden = false; $("m-sucesso").focus();
+        window.scrollTo({ top: $("m-sucesso").getBoundingClientRect().top + window.scrollY - 20, behavior: "smooth" });
+      } else mensagemM((r && r.erro) || "Não foi possível enviar. Tente de novo em instantes.", true);
+    });
+  });
+  $("m-outro").addEventListener("click", function () {
+    formM.reset(); previaM(); $("m-sucesso").hidden = true; formM.hidden = false; $("m-titulo").focus();
+  });
+  previaM();
+</script>
+</body>
+</html>

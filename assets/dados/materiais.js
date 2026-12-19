@@ -1,0 +1,12 @@
+// Materiais educativos (cópia local; o site usa a aba "Materiais" da planilha quando ela responde).
+// formato: "PDF" | "Página" | "Vídeo" | "Slides" | "Jogo" | "Outro"   ·   publicos: comunidade, professores, saude
+window.REBRAPI_MATERIAIS = [
+  { titulo: "Cartaz: seis hábitos de prevenção", descricao: "Para colar perto da pia, na sala de espera, no refeitório ou na sala de aula.", formato: "PDF", detalhes: "1 página · A4", link: "materiais/cartaz-prevencao-rebrapi.pdf", publicos: ["comunidade", "professores", "saude"], emBreve: false },
+  { titulo: "Parasitoses intestinais, sem complicação", descricao: "O que são, como a gente se infecta, os principais parasitos e como se proteger.", formato: "Página", detalhes: "Público geral · página do site", link: "publico.html", publicos: ["comunidade"], emBreve: false },
+  { titulo: "Roteiro de atividade: Detetives da higiene", descricao: "Uma aula de 50 minutos para o ensino fundamental, com experimento, roda de conversa e combinados da turma.", formato: "PDF", detalhes: "Ensino fundamental, 2º ao 5º ano · 50 minutos · 2 páginas · A4", link: "materiais/roteiro-detetives-da-higiene-rebrapi.pdf", publicos: ["professores"], emBreve: false },
+  { titulo: "Jogo da memória dos parasitos", descricao: "Cartas para imprimir e recortar, com o parasito, o caminho de transmissão e a prevenção.", formato: "Jogo", detalhes: "", link: "", publicos: ["professores"], emBreve: true },
+  { titulo: "Sequência didática para o ensino médio", descricao: "Ciclos de vida, saneamento e saúde pública em quatro aulas, com leitura de dados reais.", formato: "PDF", detalhes: "", link: "", publicos: ["professores"], emBreve: true },
+  { titulo: "Guia rápido: métodos de exame parasitológico de fezes", descricao: "Introdução aos principais métodos e cuidados de coleta.", formato: "PDF", detalhes: "Equipes de saúde e laboratórios · 1 página · A4", link: "materiais/guia-metodos-parasitologicos-rebrapi.pdf", publicos: ["saude"], emBreve: false },
+  { titulo: "Orientação ao paciente para coleta de fezes", descricao: "Folheto ilustrado, em linguagem simples, para entregar junto com o pedido do exame.", formato: "PDF", detalhes: "", link: "", publicos: ["saude"], emBreve: true },
+  { titulo: "Slides para capacitação de equipes", descricao: "Material para agentes comunitários de saúde sobre transmissão e prevenção.", formato: "Slides", detalhes: "", link: "", publicos: ["saude"], emBreve: true }
+];

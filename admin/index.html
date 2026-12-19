@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel do site · Rebrapi</title>
+<script>
+  // Faz os caminhos "assets/..." apontarem para a raiz do site, abrindo em /admin ou /admin/.
+  document.write('<base href="' + location.pathname.replace(/admin\/?(index\.html)?$/, '') + '">');
+</script>
+<link rel="icon" href="assets/img/logos/rebrapi-colorido-sem-nome.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --creme: #F3EBE0; --creme-claro: #FBF7F1; --creme-fundo: #E9DFD0;
+    --azul: #214150; --azul-escuro: #17303B; --vinho: #8C2F2E; --vinho-claro: #D98A82;
+    --verde: #336E52; --verde-fundo: #E3EFE7; --cinza: #989D9B; --texto-suave: #5A6668; --linha: #D8CCBA;
+    --fonte: "Garet", "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --raio: 14px;
+    --sombra: 0 1px 0 var(--linha), 0 10px 28px rgba(33, 65, 80, .08);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--creme-fundo); color: var(--azul); font: 16px/1.55 var(--fonte); -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
+  img { max-width: 100%; display: block; }
+  a { color: var(--verde); text-underline-offset: 3px; }
+  h1, h2, h3 { margin: 0; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+  p { margin: 0; }
+  button { font: inherit; color: inherit; }
+  .wrap { width: min(1100px, 100% - 32px); margin-inline: auto; }
+  [hidden] { display: none !important; }
+
+  /* topo */
+  .topo { background: var(--azul); position: sticky; top: 0; z-index: 20; }
+  .topo .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
+  .marca { display: flex; align-items: center; gap: 10px; color: var(--creme); text-decoration: none; font-weight: 700; }
+  .marca img { height: 34px; width: auto; }
+  .topo nav { display: flex; gap: 4px; align-items: center; }
+  .topo nav a, .topo nav button { color: var(--creme); font-weight: 500; font-size: .92rem; text-decoration: none; background: none; border: 0; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+  .topo nav a:hover, .topo nav button:hover { background: rgba(243, 235, 224, .12); }
+  .quem { color: var(--creme); opacity: .75; font-size: .88rem; padding-inline: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
+
+  .ondas { position: relative; overflow: hidden; background: var(--creme) url("assets/img/patterns/pattern-ondas-creme.svg") 0 0 / 240px repeat; }
+  .olho { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vinho); }
+
+  /* entrada e troca de senha */
+  .entrada { flex: 1; display: grid; place-items: center; padding: 48px 16px; }
+  .cartao-entrada { width: min(420px, 100%); background: var(--creme-claro); border-radius: 20px; padding: 36px 32px; box-shadow: var(--sombra); display: grid; gap: 18px; }
+  .cartao-entrada h1 { font-size: 2rem; }
+  .cartao-entrada p { color: var(--texto-suave); }
+  .cartao-entrada .nota-pe { font-size: .85rem; }
+
+  /* campos */
+  label, .rotulo { font-weight: 700; font-size: .9rem; }
+  .opcional { font-weight: 400; color: var(--texto-suave); }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=url], input[type=search], select, textarea {
+    width: 100%; font: 400 1rem var(--fonte); color: var(--azul); background: #fff;
+    border: 1.5px solid var(--linha); border-radius: 10px; padding: 11px 13px;
+  }
+  input[readonly] { background: var(--creme); color: var(--texto-suave); }
+  textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+  select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23214150' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; padding-right: 40px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgba(33, 65, 80, .15); }
+  .campo { display: grid; gap: 6px; min-width: 0; }
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .inteiro { grid-column: 1 / -1; }
+  .ajuda { font-size: .82rem; color: var(--texto-suave); }
+  .contador { font-size: .78rem; color: var(--texto-suave); text-align: right; }
+  .marcar { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: .95rem; cursor: pointer; }
+  .marcar input { width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--verde); flex: none; }
+
+  /* botões */
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 .95rem var(--fonte); padding: 11px 18px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .botao:disabled { opacity: .6; cursor: wait; }
+  .botao-primario { background: var(--vinho); color: var(--creme); }
+  .botao-primario:hover { filter: brightness(1.08); }
+  .botao-contorno { border-color: var(--azul); background: transparent; color: var(--azul); }
+  .botao-contorno:hover { background: var(--azul); color: var(--creme); }
+  .botao-leve { background: transparent; color: var(--azul); padding: 8px 12px; }
+  .botao-leve:hover { background: var(--creme-fundo); }
+  .botao-perigo { background: transparent; color: var(--vinho); padding: 8px 12px; }
+  .botao-perigo:hover { background: #F2DCD8; }
+  .erro { color: var(--vinho); font-weight: 500; font-size: .92rem; }
+  .erro:empty { display: none; }
+
+  /* painel */
+  .abertura .cabeca { padding-block: 32px 0; }
+  .abertura h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-top: 8px; }
+  .abertura p.lead { margin-top: 8px; color: var(--texto-suave); max-width: 56ch; }
+  .abas { display: flex; gap: 4px; margin-top: 24px; overflow-x: auto; }
+  .aba { background: transparent; border: 0; padding: 12px 18px; border-radius: 14px 14px 0 0; font-weight: 700; cursor: pointer; color: var(--azul); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .aba[aria-selected=true] { background: var(--creme-fundo); }
+  .aba .num { background: var(--azul); color: var(--creme); border-radius: 999px; font-size: .75rem; padding: 2px 8px; }
+  .aba .alerta { background: var(--vinho); }
+
+  main.painel { flex: 1; padding-block: 24px 64px; }
+  .barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .barra input[type=search] { flex: 1 1 240px; max-width: 360px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filtro { border: 1.5px solid var(--linha); background: var(--creme-claro); border-radius: 999px; padding: 7px 14px; font-size: .88rem; font-weight: 500; cursor: pointer; }
+  .filtro[aria-pressed=true] { background: var(--azul); border-color: var(--azul); color: var(--creme); }
+  .barra .botao-primario { margin-left: auto; }
+  .barra .explica { color: var(--texto-suave); font-size: .92rem; max-width: 60ch; }
+
+  .lista { display: grid; gap: 12px; }
+  .item { background: var(--creme-claro); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: start; border-left: 5px solid var(--verde); }
+  .item.fora { border-left-color: var(--cinza); }
+  .item.revisar { border-left-color: var(--vinho); }
+  .item .topo-item { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .item h3 { font-size: 1.08rem; }
+  .item .meta { font-size: .85rem; color: var(--texto-suave); margin-top: 3px; overflow-wrap: anywhere; }
+  .item .texto { font-size: .93rem; margin-top: 8px; color: var(--azul); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .acoes { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .etiqueta { display: inline-block; font: 700 .68rem/1 var(--fonte); letter-spacing: .07em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: var(--azul); color: var(--creme); }
+  .etiqueta.verde { background: var(--verde); }
+  .etiqueta.vinho { background: var(--vinho); }
+  .etiqueta.neutra { background: transparent; color: var(--azul); box-shadow: inset 0 0 0 1.5px var(--linha); }
+
+  /* interruptor "No site" */
+  .interruptor { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: .85rem; font-weight: 700; user-select: none; }
+  .interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .trilho { width: 44px; height: 26px; border-radius: 999px; background: #C9C3B8; position: relative; transition: background .15s; flex: none; }
+  .trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .interruptor input:checked + .trilho { background: var(--verde); }
+  .interruptor input:checked + .trilho::after { transform: translateX(18px); }
+  .interruptor input:focus-visible + .trilho { box-shadow: 0 0 0 3px rgba(33, 65, 80, .3); }
+
+  .vazio { text-align: center; padding: 40px 20px; color: var(--texto-suave); background: var(--creme-claro); border-radius: var(--raio); }
+
+  /* configurações */
+  .config { background: var(--creme-claro); border-radius: var(--raio); box-shadow: var(--sombra); padding: 8px 24px 24px; }
+  .config .campo { padding: 16px 0; border-bottom: 1px solid var(--linha); grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 24px; align-items: center; }
+  .config .campo:last-of-type { border-bottom: 0; }
+  .config .campo .ajuda { grid-column: 1; }
+  .config .campo input { grid-column: 2; grid-row: 1 / span 2; }
+  .config .rodape-config { display: flex; align-items: center; gap: 16px; padding-top: 16px; }
+
+  /* janelas */
+  dialog { border: 0; padding: 0; border-radius: 20px; width: min(680px, 100% - 24px); max-height: calc(100vh - 32px); background: var(--creme-claro); color: var(--azul); box-shadow: 0 30px 80px rgba(23, 48, 59, .35); }
+  dialog.pequena { width: min(460px, 100% - 24px); }
+  dialog::backdrop { background: rgba(23, 48, 59, .55); }
+  dialog form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100vh - 32px); }
+  .janela-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid var(--linha); }
+  .janela-topo h2 { font-size: 1.3rem; }
+  .janela-corpo { padding: 20px 24px; overflow: auto; min-height: 0; display: grid; gap: 16px; }
+  .janela-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--linha); background: var(--creme); border-radius: 0 0 20px 20px; }
+  .janela-pe .erro { flex: 1 1 200px; }
+  .janela-pe .botao-primario { margin-left: auto; }
+  .fechar { background: none; border: 0; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+  .fechar:hover { background: var(--creme-fundo); }
+  .senha-provisoria { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 1.5px dashed var(--azul); border-radius: 12px; padding: 14px 16px; font: 700 1.35rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; }
+
+  /* aviso rápido */
+  .aviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--azul-escuro); color: var(--creme); padding: 12px 20px; border-radius: 12px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 50; max-width: calc(100% - 32px); }
+  .aviso.ruim { background: var(--vinho); }
+  .carregando { text-align: center; padding: 48px; color: var(--texto-suave); }
+  .faixa-demo { background: var(--vinho); color: var(--creme); text-align: center; font-size: .85rem; padding: 6px 12px; }
+
+  .rodape { background: var(--azul-escuro); color: #C9D1D3; padding-block: 24px; font-size: .9rem; }
+  .rodape .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .rodape a { color: var(--creme); }
+
+  @media (max-width: 640px) {
+    .campos { grid-template-columns: 1fr; }
+    .item { grid-template-columns: 1fr; }
+    .acoes { flex-direction: row; justify-content: space-between; align-items: center; }
+    .barra .botao-primario { margin-left: 0; width: 100%; }
+    .barra input[type=search] { max-width: none; }
+    .config .campo { grid-template-columns: 1fr; }
+    .config .campo input { grid-column: 1; grid-row: auto; }
+    .topo nav a, .quem { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<p class="faixa-demo" id="faixa-demo" hidden>Demonstração: o endereço do serviço de dados ainda não foi colado nesta página. Nada é salvo.</p>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="./" title="Ver o site">
+      <img src="assets/img/logos/rebrapi-branco-com-nome-ao-lado.svg" alt="Rebrapi" width="126" height="34" onerror="this.replaceWith(document.createTextNode('Rebrapi'))">
+    </a>
+    <nav>
+      <a href="./" target="_blank" rel="noopener">Ver o site</a>
+      <a id="link-planilha" href="#" target="_blank" rel="noopener" hidden>Planilha</a>
+      <span class="quem" id="quem" hidden></span>
+      <button type="button" id="minha-senha" hidden>Minha senha</button>
+      <button type="button" id="sair" hidden>Sair</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ENTRADA -->
+<section class="entrada ondas" id="tela-entrada">
+  <form class="cartao-entrada" id="form-entrada" novalidate>
+    <p class="olho">Área da equipe</p>
+    <h1>Painel do site</h1>
+    <p>Entre com o seu e-mail e a sua senha para editar notícias, ações do mapa, materiais e contatos do site.</p>
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="username" required>
+    </div>
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input type="password" id="senha" autocomplete="current-password" required>
+    </div>
+    <p class="erro" id="erro-entrada" role="alert"></p>
+    <button class="botao botao-primario" type="submit" id="entrar">Entrar</button>
+    <p class="nota-pe">Esqueceu a senha ou ainda não tem acesso? Fale com quem administra o painel.</p>
+  </form>
+</section>
+
+<!-- CRIAR SENHA (primeiro acesso ou senha provisória) -->
+<section class="entrada ondas" id="tela-troca" hidden>
+  <form class="cartao-entrada" id="form-troca" novalidate>
+    <p class="olho">Primeiro acesso</p>
+    <h1>Crie a sua senha</h1>
+    <p>Você entrou com uma senha provisória. Escolha uma senha só sua, com pelo menos 8 caracteres.</p>
+    <div class="campo" id="campo-t-atual">
+      <label for="t-atual">Senha provisória</label>
+      <input type="password" id="t-atual" autocomplete="current-password">
+    </div>
+    <div class="campo">
+      <label for="t-nova">Senha nova</label>
+      <input type="password" id="t-nova" autocomplete="new-password" minlength="8">
+    </div>
+    <div class="campo">
+      <label for="t-confirma">Repita a senha nova</label>
+      <input type="password" id="t-confirma" autocomplete="new-password" minlength="8">
+    </div>
+    <p class="erro" id="erro-troca" role="alert"></p>
+    <button class="botao botao-primario" type="submit" id="salvar-troca">Salvar e entrar</button>
+    <button class="botao botao-leve" type="button" id="cancelar-troca">Sair</button>
+  </form>
+</section>
+
+<!-- PAINEL -->
+<div id="tela-painel" hidden style="flex:1;display:flex;flex-direction:column">
+  <section class="abertura ondas">
+    <div class="wrap cabeca">
+      <p class="olho">Área da equipe</p>
+      <h1>Painel do site</h1>
+      <p class="lead">O que você salva aqui aparece no site em poucos minutos. Itens com o botão <b>No site</b> desligado ficam guardados, mas escondidos.</p>
+    </div>
+    <div class="wrap abas" role="tablist">
+      <button class="aba" role="tab" aria-selected="true" data-aba="iniciativas">Ações do mapa <span class="num" id="n-iniciativas">0</span><span class="num alerta" id="n-revisar" hidden></span></button>
+      <button class="aba" role="tab" aria-selected="false" data-aba="noticias">Notícias <span class="num" id="n-noticias">0</span></button>
+      <button class="aba" role="tab" aria-selected="false" data-aba="materiais">Materiais <span class="num" id="n-materiais">0</span><span class="num alerta" id="n-mat-revisar" hidden></span></button>
+      <button class="aba" role="tab" aria-selected="false" data-aba="config">Contatos e links</button>
+      <button class="aba" role="tab" aria-selected="false" data-aba="acessos" id="aba-acessos" hidden>Acessos</button>
+    </div>
+  </section>
+
+  <main class="painel">
+    <div class="wrap">
+      <p class="carregando" id="carregando">Carregando…</p>
+
+      <section id="sec-lista" hidden>
+        <div class="barra">
+          <input type="search" id="busca" placeholder="Buscar" aria-label="Buscar">
+          <div class="filtros" id="filtros"></div>
+          <button class="botao botao-primario" type="button" id="novo">+ Nova ação</button>
+        </div>
+        <div class="lista" id="lista"></div>
+      </section>
+
+      <section id="sec-config" hidden>
+        <form class="config" id="form-config">
+          <div id="campos-config"></div>
+          <div class="rodape-config">
+            <button class="botao botao-primario" type="submit" id="salvar-config">Salvar contatos e links</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="sec-acessos" hidden>
+        <div class="barra">
+          <p class="explica"><b>Administradores</b> editam o site e cuidam de quem tem acesso. <b>Editores</b> editam o site.</p>
+          <button class="botao botao-primario" type="button" id="novo-acesso">+ Novo acesso</button>
+        </div>
+        <div class="lista" id="lista-acessos"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<footer class="rodape">
+  <div class="wrap">
+    <p>Rebrapi · Rede Brasileira de Parasitoses Intestinais</p>
+    <a href="./">Voltar ao site</a>
+  </div>
+</footer>
+
+<!-- JANELA: editar item -->
+<dialog id="janela">
+  <form id="form-item" method="dialog" novalidate>
+    <div class="janela-topo">
+      <h2 id="janela-titulo">Editar</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="janela-corpo" id="janela-corpo"></div>
+    <div class="janela-pe">
+      <button class="botao botao-perigo" type="button" id="excluir">Excluir</button>
+      <p class="erro" id="erro-item" role="alert"></p>
+      <button class="botao botao-leve" type="button" data-fechar>Cancelar</button>
+      <button class="botao botao-primario" type="submit" id="salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- JANELA: pessoa com acesso -->
+<dialog id="janela-acesso" class="pequena">
+  <form id="form-acesso" method="dialog" novalidate>
+    <div class="janela-topo">
+      <h2 id="acesso-titulo">Novo acesso</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="janela-corpo">
+      <div class="campo"><label for="a-nome">Nome</label><input type="text" id="a-nome" maxlength="120"></div>
+      <div class="campo"><label for="a-email">E-mail</label><input type="email" id="a-email" maxlength="120"></div>
+      <div class="campo"><label for="a-papel">Papel</label>
+        <select id="a-papel"><option value="Editor">Editor: edita o site</option><option value="Administrador">Administrador: edita o site e cuida dos acessos</option></select>
+      </div>
+      <label class="marcar" id="campo-a-ativo"><input type="checkbox" id="a-ativo" checked> Acesso ativo (desligue para bloquear a entrada sem excluir)</label>
+      <label class="marcar" id="campo-a-enviar"><input type="checkbox" id="a-enviar" checked> Mandar a senha provisória por e-mail para a pessoa</label>
+      <div id="campo-a-senha" hidden>
+        <button class="botao botao-contorno" type="button" id="a-nova-senha">Gerar senha provisória nova</button>
+        <p class="ajuda" style="margin-top:8px">Use quando a pessoa esquecer a senha. A senha antiga deixa de valer na hora.</p>
+      </div>
+    </div>
+    <div class="janela-pe">
+      <button class="botao botao-perigo" type="button" id="a-excluir">Excluir</button>
+      <p class="erro" id="erro-acesso" role="alert"></p>
+      <button class="botao botao-leve" type="button" data-fechar>Cancelar</button>
+      <button class="botao botao-primario" type="submit" id="a-salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- JANELA: senha provisória criada -->
+<dialog id="janela-provisoria" class="pequena">
+  <form method="dialog">
+    <div class="janela-topo"><h2>Senha provisória</h2></div>
+    <div class="janela-corpo">
+      <p id="prov-texto"></p>
+      <div class="senha-provisoria"><span id="prov-senha"></span><button class="botao botao-leve" type="button" id="prov-copiar">Copiar</button></div>
+      <p class="ajuda">Esta senha só aparece agora. No primeiro acesso, o painel pede para a pessoa criar a própria senha.</p>
+    </div>
+    <div class="janela-pe"><button class="botao botao-primario" type="submit">Pronto</button></div>
+  </form>
+</dialog>
+
+<!-- JANELA: minha senha -->
+<dialog id="janela-senha" class="pequena">
+  <form id="form-senha" method="dialog" novalidate>
+    <div class="janela-topo">
+      <h2>Trocar minha senha</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="janela-corpo">
+      <div class="campo"><label for="s-atual">Senha atual</label><input type="password" id="s-atual" autocomplete="current-password"></div>
+      <div class="campo"><label for="s-nova">Senha nova</label><input type="password" id="s-nova" autocomplete="new-password"></div>
+      <div class="campo"><label for="s-confirma">Repita a senha nova</label><input type="password" id="s-confirma" autocomplete="new-password"></div>
+      <p class="ajuda">Pelo menos 8 caracteres. Ao trocar, o painel sai de outros aparelhos onde você estava conectada.</p>
+    </div>
+    <div class="janela-pe">
+      <p class="erro" id="erro-senha" role="alert"></p>
+      <button class="botao botao-leve" type="button" data-fechar>Cancelar</button>
+      <button class="botao botao-primario" type="submit" id="s-salvar">Trocar senha</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script>
+  // Cole aqui o endereço do serviço de dados (Apps Script → Implantar → URL do app da Web, termina em /exec).
+  var API = "COLE_AQUI_O_ENDERECO_DO_APPS_SCRIPT";
+
+  var DEMO = API.indexOf("COLE_AQUI") >= 0;
+  var ESTADOS = [["AC","Acre"],["AL","Alagoas"],["AP","Amapá"],["AM","Amazonas"],["BA","Bahia"],["CE","Ceará"],["DF","Distrito Federal"],["ES","Espírito Santo"],["GO","Goiás"],["MA","Maranhão"],["MT","Mato Grosso"],["MS","Mato Grosso do Sul"],["MG","Minas Gerais"],["PA","Pará"],["PB","Paraíba"],["PR","Paraná"],["PE","Pernambuco"],["PI","Piauí"],["RJ","Rio de Janeiro"],["RN","Rio Grande do Norte"],["RS","Rio Grande do Sul"],["RO","Rondônia"],["RR","Roraima"],["SC","Santa Catarina"],["SP","São Paulo"],["SE","Sergipe"],["TO","Tocantins"]];
+  var TIPOS_NOTICIA = ["Notícia", "Evento", "Publicação", "Boletim"];
+  var CORES_NOTICIA = { "Notícia": "", "Evento": "vinho", "Publicação": "neutra", "Boletim": "verde" };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var token = null, eu = null, dados = null, acessos = null, meuEmail = "";
+  var abaAtual = "iniciativas", filtro = "todos", editando = null, editandoAcesso = null, senhaDoLogin = "";
+  try { token = sessionStorage.getItem("rebrapi-admin"); eu = JSON.parse(sessionStorage.getItem("rebrapi-admin-eu") || "null"); } catch (e) {}
+  $("faixa-demo").hidden = !DEMO;
+
+  // ---------- comunicação com o serviço de dados ----------
+  function chamar(acao, params) {
+    var corpo = Object.assign({ acao: acao, token: token }, params || {});
+    if (DEMO) return demo(corpo);
+    return fetch(API, {
+      method: "POST",
+      // texto simples evita a checagem extra do navegador (CORS) que o Apps Script não responde
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(corpo)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("REDE");
+      return r.json();
+    }).then(function (r) {
+      if (r && r.codigo && r.codigo !== "ERRO") throw new Error(r.codigo);
+      if (r && r.codigo === "ERRO") throw new Error(r.erro || "ERRO");
+      return r;
+    });
+  }
+  function tratarErro(e) {
+    var m = String(e && e.message || e);
+    if (m === "SESSAO") { aviso("Sua sessão terminou. Entre de novo.", true); sair(true); return; }
+    if (m === "TROCAR") { mostrarTroca(); return; }
+    if (m === "PERMISSAO") { aviso("Só administradores podem fazer isso.", true); return; }
+    if (m === "MUDOU") { aviso("Alguém mudou a planilha ao mesmo tempo. Recarreguei a lista.", true); carregar(); return; }
+    aviso(m === "REDE" || /fetch|network/i.test(m) ? "Sem conexão com o serviço. Tente de novo." : "Não foi possível concluir. Tente de novo.", true);
+    console.error(e);
+  }
+  function guardarSessao(t, u) {
+    token = t; eu = u;
+    try { sessionStorage.setItem("rebrapi-admin", t); sessionStorage.setItem("rebrapi-admin-eu", JSON.stringify(u)); } catch (e) {}
+  }
+  function ocupado(botao, texto) { botao.dataset.texto = botao.dataset.texto || botao.textContent; botao.disabled = !!texto; botao.textContent = texto || botao.dataset.texto; }
+
+  // ---------- entrada ----------
+  $("form-entrada").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("email").value.trim(), senha = $("senha").value;
+    $("erro-entrada").textContent = "";
+    if (!email || !senha) { $("erro-entrada").textContent = "Preencha o e-mail e a senha."; return; }
+    ocupado($("entrar"), "Entrando…");
+    chamar("entrar", { email: email, senha: senha }).then(function (r) {
+      ocupado($("entrar"));
+      if (!r.ok) { $("erro-entrada").textContent = r.erro; $("senha").select(); return; }
+      guardarSessao(r.token, r.usuario);
+      $("senha").value = "";
+      if (r.trocarSenha) { senhaDoLogin = senha; mostrarTroca(); } else abrirPainel();
+    }).catch(function () {
+      ocupado($("entrar"));
+      $("erro-entrada").textContent = "Não foi possível conectar. Tente de novo.";
+    });
+  });
+
+  function mostrarTela(qual) {
+    ["tela-entrada", "tela-troca", "tela-painel"].forEach(function (id) { $(id).hidden = id !== qual; });
+    var dentro = qual === "tela-painel";
+    $("sair").hidden = !dentro; $("minha-senha").hidden = !dentro; $("quem").hidden = !dentro;
+    if (!dentro) $("link-planilha").hidden = true;
+  }
+
+  function mostrarTroca() {
+    mostrarTela("tela-troca");
+    $("campo-t-atual").hidden = !!senhaDoLogin;
+    $("erro-troca").textContent = "";
+    (senhaDoLogin ? $("t-nova") : $("t-atual")).focus();
+  }
+  $("form-troca").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var atual = senhaDoLogin || $("t-atual").value, nova = $("t-nova").value;
+    if (nova.length < 8) { $("erro-troca").textContent = "A senha nova precisa ter pelo menos 8 caracteres."; return; }
+    if (nova !== $("t-confirma").value) { $("erro-troca").textContent = "As duas senhas novas não são iguais."; return; }
+    ocupado($("salvar-troca"), "Salvando…");
+    chamar("trocarSenha", { atual: atual, nova: nova }).then(function (r) {
+      ocupado($("salvar-troca"));
+      if (!r.ok) { $("erro-troca").textContent = r.erro; if (/atual/.test(r.erro)) { senhaDoLogin = ""; mostrarTroca(); } return; }
+      senhaDoLogin = ""; $("form-troca").reset();
+      guardarSessao(r.token, r.usuario);
+      aviso("Senha criada. Bem-vinda ao painel!");
+      abrirPainel();
+    }).catch(function (e) { ocupado($("salvar-troca")); tratarErro(e); });
+  });
+  $("cancelar-troca").addEventListener("click", function () { sair(); });
+
+  function abrirPainel() {
+    mostrarTela("tela-painel");
+    $("quem").textContent = eu ? eu.nome : ""; $("quem").title = eu ? eu.email : "";
+    $("aba-acessos").hidden = !(eu && eu.papel === "Administrador");
+    carregar();
+  }
+  function sair(semAvisarServidor) {
+    if (token && !semAvisarServidor) chamar("sair").catch(function () {});
+    token = null; eu = null; dados = null; acessos = null; senhaDoLogin = "";
+    try { sessionStorage.removeItem("rebrapi-admin"); sessionStorage.removeItem("rebrapi-admin-eu"); } catch (e) {}
+    document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); });
+    mostrarTela("tela-entrada");
+    $("email").focus();
+  }
+  $("sair").addEventListener("click", function () { sair(); });
+
+  // ---------- dados ----------
+  function carregar() {
+    $("carregando").hidden = false; ["sec-lista", "sec-config", "sec-acessos"].forEach(function (id) { $(id).hidden = true; });
+    chamar("carregar").then(function (d) {
+      dados = d;
+      if (d.usuario) { eu = d.usuario; guardarSessao(token, eu); $("aba-acessos").hidden = eu.papel !== "Administrador"; }
+      $("link-planilha").hidden = !d.planilha; if (d.planilha) $("link-planilha").href = d.planilha;
+      if (abaAtual === "acessos" && eu.papel !== "Administrador") abaAtual = "iniciativas";
+      $("carregando").hidden = true;
+      contar(); mostrar();
+    }).catch(tratarErro);
+  }
+  function contar() {
+    $("n-iniciativas").textContent = dados.iniciativas.length;
+    $("n-noticias").textContent = dados.noticias.length;
+    $("n-materiais").textContent = (dados.materiais || []).length;
+    var revM = (dados.materiais || []).filter(function (i) { return !i.publicar; }).length;
+    $("n-mat-revisar").hidden = !revM; $("n-mat-revisar").textContent = revM + " para revisar";
+    var rev = dados.iniciativas.filter(function (i) { return !i.publicar && !i.exemplo; }).length;
+    $("n-revisar").hidden = !rev; $("n-revisar").textContent = rev + " para revisar";
+  }
+
+  // ---------- abas ----------
+  document.querySelectorAll(".aba").forEach(function (b) {
+    b.addEventListener("click", function () {
+      abaAtual = b.dataset.aba;
+      filtro = dados && (abaAtual === "iniciativas" || abaAtual === "materiais") && dados[abaAtual].some(function (i) { return !i.publicar && !i.exemplo; }) ? "revisar" : "todos";
+      document.querySelectorAll(".aba").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      $("busca").value = "";
+      mostrar();
+    });
+  });
+
+  var FILTROS = [["todos", "Todos"], ["site", "No site"], ["fora", "Fora do site"], ["exemplo", "Exemplos"]];
+  function mostrar() {
+    if (!dados) return;
+    $("sec-lista").hidden = $("sec-config").hidden = $("sec-acessos").hidden = true;
+    if (abaAtual === "config") { $("sec-config").hidden = false; montarConfig(); return; }
+    if (abaAtual === "acessos") { $("sec-acessos").hidden = false; carregarAcessos(); return; }
+    $("sec-lista").hidden = false;
+    $("novo").textContent = { iniciativas: "+ Nova ação", noticias: "+ Nova notícia", materiais: "+ Novo material" }[abaAtual];
+    var fs = abaAtual === "iniciativas" ? [["revisar", "Para revisar"]].concat(FILTROS)
+      : abaAtual === "materiais" ? [["revisar", "Para revisar"], ["todos", "Todos"], ["comunidade", "Comunidade"], ["professores", "Professores"], ["saude", "Equipes de saúde"], ["embreve", "Em breve"], ["fora", "Fora do site"]]
+      : FILTROS;
+    $("filtros").innerHTML = fs.map(function (f) { return '<button type="button" class="filtro" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filtro) + '">' + f[1] + '</button>'; }).join("");
+    $("filtros").querySelectorAll(".filtro").forEach(function (b) { b.addEventListener("click", function () { filtro = b.dataset.f; mostrar(); }); });
+    listar();
+  }
+  $("busca").addEventListener("input", function () { listar(); });
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function sem(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function dataBR(iso) { var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + "/" + m[2] + "/" + m[1] : iso; }
+  function quando(iso) { if (!iso) return "nunca entrou"; var d = new Date(iso); return "último acesso em " + d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
+  function nomeUF(uf) { for (var i = 0; i < ESTADOS.length; i++) if (ESTADOS[i][0] === uf) return ESTADOS[i][1]; return uf; }
+  function linkSeguro(l) { l = String(l || ""); return /^(https?:)?\/\//i.test(l) || !/^[a-z]+:/i.test(l) ? l : "#"; }
+
+  function listar() {
+    var itens = dados[abaAtual].slice();
+    var q = sem($("busca").value.trim());
+    itens = itens.filter(function (i) {
+      if (filtro === "site" && !i.publicar) return false;
+      if (filtro === "fora" && i.publicar) return false;
+      if (filtro === "exemplo" && !i.exemplo) return false;
+      if (filtro === "revisar" && (i.publicar || i.exemplo)) return false;
+      if ((filtro === "comunidade" || filtro === "professores" || filtro === "saude") && !i[filtro]) return false;
+      if (filtro === "embreve" && !i.emBreve) return false;
+      if (q && sem([i.titulo, i.cidade, i.instituicao, i.uf, i.resumo, i.descricao, i.tipo].join(" ")).indexOf(q) < 0) return false;
+      return true;
+    });
+    if (abaAtual === "noticias") itens.sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+    else if (abaAtual === "iniciativas") itens.sort(function (a, b) { return (a.publicar - b.publicar) || (a.uf + a.cidade).localeCompare(b.uf + b.cidade); });
+
+    if (!itens.length) {
+      $("lista").innerHTML = '<p class="vazio">' + (filtro === "revisar" ? "Nada esperando revisão. Tudo em dia." : "Nada encontrado.") + '</p>';
+      return;
+    }
+    $("lista").innerHTML = itens.map(function (i) {
+      var revisar = (abaAtual === "iniciativas" || abaAtual === "materiais") && !i.publicar && !i.exemplo;
+      var cls = "item" + (revisar ? " revisar" : !i.publicar ? " fora" : "");
+      var etiquetas = abaAtual === "noticias"
+        ? '<span class="etiqueta ' + (CORES_NOTICIA[i.tipo] || "") + '">' + esc(i.tipo) + '</span>'
+        : abaAtual === "materiais"
+        ? '<span class="etiqueta">' + esc(i.formato) + '</span>' + (i.emBreve ? ' <span class="etiqueta neutra">Em breve</span>' : '')
+        : '<span class="etiqueta verde">' + esc(i.tipo) + '</span>';
+      if (revisar) etiquetas += ' <span class="etiqueta vinho">Para revisar</span>';
+      if (i.exemplo) etiquetas += ' <span class="etiqueta neutra">Exemplo</span>';
+      var meta = abaAtual === "materiais"
+        ? [i.comunidade && "Comunidade", i.professores && "Professores", i.saude && "Equipes de saúde"].filter(Boolean).join(" · ") + (i.detalhes ? " — " + esc(i.detalhes) : "")
+        : abaAtual === "noticias"
+        ? (i.dataTexto ? esc(i.dataTexto) : dataBR(i.data)) + (i.local ? " · " + esc(i.local) : "")
+        : esc(i.cidade) + " · " + esc(nomeUF(i.uf)) + (i.instituicao ? " · " + esc(i.instituicao) : "") + (i.atualizado ? " · atualizado em " + esc(i.atualizado) : "");
+      return '<article class="' + cls + '">' +
+        '<div><div class="topo-item">' + etiquetas + '</div>' +
+        '<h3>' + esc(i.titulo) + '</h3><p class="meta">' + meta + '</p>' +
+        '<p class="texto">' + esc(abaAtual === "noticias" ? i.resumo : i.descricao) + '</p>' +
+        (abaAtual === "materiais" && i.link ? '<p class="meta"><a href="' + esc(linkSeguro(i.link)) + '" target="_blank" rel="noopener">Abrir o material</a></p>' : '') + '</div>' +
+        '<div class="acoes">' +
+          '<label class="interruptor"><input type="checkbox" data-pub="' + i.linha + '"' + (i.publicar ? " checked" : "") + '><span class="trilho"></span>No site</label>' +
+          '<button type="button" class="botao botao-leve" data-editar="' + i.linha + '">Editar</button>' +
+        '</div></article>';
+    }).join("");
+    $("lista").querySelectorAll("[data-pub]").forEach(function (c) {
+      c.addEventListener("change", function () { alternar(+c.dataset.pub, c.checked, c); });
+    });
+    $("lista").querySelectorAll("[data-editar]").forEach(function (b) {
+      b.addEventListener("click", function () { abrirEditor(acharItem(+b.dataset.editar)); });
+    });
+  }
+  function acharItem(linha) { return dados[abaAtual].filter(function (i) { return i.linha === linha; })[0]; }
+
+  function alternar(linha, pub, caixa) {
+    var item = acharItem(linha);
+    caixa.disabled = true;
+    chamar("publicarItem", { tipo: abaAtual, linha: linha, tituloOriginal: item.titulo, publicar: pub }).then(function (r) {
+      caixa.disabled = false;
+      if (r && r.ok === false) { caixa.checked = !pub; aviso(r.erro, true); return; }
+      item.publicar = pub;
+      aviso(pub ? "Publicado. Aparece no site em poucos minutos." : "Tirado do site.");
+      contar(); listar();
+    }).catch(function (e) { caixa.checked = !pub; caixa.disabled = false; tratarErro(e); });
+  }
+
+  // ---------- editor de itens ----------
+  function campo(id, rotulo, html, classe) { return '<div class="campo ' + (classe || "") + '"><label for="' + id + '">' + rotulo + '</label>' + html + '</div>'; }
+  function entrada(id, valor, extra) { return '<input type="text" id="' + id + '" value="' + esc(valor) + '" ' + (extra || "") + '>'; }
+  function opcoes(lista, atual) { return lista.map(function (o) { var v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (v === atual ? " selected" : "") + '>' + esc(t) + '</option>'; }).join(""); }
+  var OPC = ' <span class="opcional">(opcional)</span>';
+
+  function abrirEditor(item) {
+    editando = item || null;
+    var i = item || { publicar: false, exemplo: false };
+    var html;
+    if (abaAtual === "materiais") {
+      $("janela-titulo").textContent = item ? "Editar material" : "Novo material";
+      html = '<div class="campos">' +
+        campo("f-titulo", "Título", entrada("f-titulo", i.titulo, 'maxlength="160" required'), "inteiro") +
+        campo("f-formato", "Formato", '<select id="f-formato"><option value="">Escolha</option>' + opcoes(["PDF", "Página", "Vídeo", "Slides", "Jogo", "Outro"], i.formato) + '</select>') +
+        campo("f-detalhes", "Detalhes" + OPC, entrada("f-detalhes", i.detalhes, 'maxlength="120" placeholder="Ex.: 1 página · A4"')) +
+        campo("f-descricao", "Descrição", '<textarea id="f-descricao" maxlength="300">' + esc(i.descricao) + '</textarea><div class="contador"><span data-conta="f-descricao">0</span>/300</div>', "inteiro") +
+        campo("f-link", "Link do material", entrada("f-link", i.link, 'maxlength="400" placeholder="https://drive.google.com/…"'), "inteiro") +
+        '<p class="ajuda inteiro">Para um arquivo novo: coloque no Google Drive, clique em Compartilhar → "Qualquer pessoa com o link" e cole o link aqui. Funciona também com YouTube, Canva ou qualquer página.</p>' +
+        '<div class="campo inteiro"><span class="rotulo">Aparece para</span>' +
+          '<label class="marcar"><input type="checkbox" id="f-comunidade"' + (i.comunidade ? " checked" : "") + '> Comunidade</label>' +
+          '<label class="marcar"><input type="checkbox" id="f-professores"' + (i.professores ? " checked" : "") + '> Professores</label>' +
+          '<label class="marcar"><input type="checkbox" id="f-saude"' + (i.saude ? " checked" : "") + '> Equipes de saúde</label></div>' +
+        '</div>' +
+        '<label class="marcar"><input type="checkbox" id="f-emBreve"' + (i.emBreve ? " checked" : "") + '> Em breve (aparece no site sem link, com a etiqueta "Em breve")</label>';
+    } else if (abaAtual === "noticias") {
+      $("janela-titulo").textContent = item ? "Editar notícia" : "Nova notícia";
+      html = '<div class="campos">' +
+        campo("f-titulo", "Título", entrada("f-titulo", i.titulo, 'maxlength="160" required'), "inteiro") +
+        campo("f-tipo", "Tipo", '<select id="f-tipo"><option value="">Escolha</option>' + opcoes(TIPOS_NOTICIA, i.tipo) + '</select>') +
+        campo("f-data", "Data", '<input type="date" id="f-data" value="' + esc(i.data) + '">') +
+        campo("f-dataTexto", "Data em texto" + OPC, entrada("f-dataTexto", i.dataTexto, 'maxlength="60" placeholder="Ex.: Novembro, a confirmar"'), "inteiro") +
+        campo("f-resumo", "Resumo", '<textarea id="f-resumo" maxlength="400">' + esc(i.resumo) + '</textarea><div class="contador"><span data-conta="f-resumo">0</span>/400</div>', "inteiro") +
+        campo("f-local", "Local" + OPC, entrada("f-local", i.local, 'maxlength="120"')) +
+        campo("f-link", "Link" + OPC, entrada("f-link", i.link, 'maxlength="300" placeholder="https://"')) +
+        '</div>';
+    } else {
+      $("janela-titulo").textContent = item ? "Editar ação" : "Nova ação";
+      html = '<div class="campos">' +
+        campo("f-titulo", "Nome da ação", entrada("f-titulo", i.titulo, 'maxlength="140" required'), "inteiro") +
+        campo("f-tipo", "Tipo", '<select id="f-tipo"><option value="">Escolha</option>' + opcoes(["Extensão", "Pesquisa"], i.tipo) + '</select>') +
+        campo("f-uf", "Estado", '<select id="f-uf"><option value="">Escolha</option>' + opcoes(ESTADOS, i.uf) + '</select>') +
+        campo("f-cidade", "Cidade", entrada("f-cidade", i.cidade, 'maxlength="80"')) +
+        campo("f-instituicao", "Instituição", entrada("f-instituicao", i.instituicao, 'maxlength="140"')) +
+        campo("f-descricao", "Descrição", '<textarea id="f-descricao" maxlength="200">' + esc(i.descricao) + '</textarea><div class="contador"><span data-conta="f-descricao">0</span>/200</div>', "inteiro") +
+        campo("f-periodo", "Período" + OPC, entrada("f-periodo", i.periodo, 'maxlength="60"')) +
+        campo("f-publico", "Público" + OPC, entrada("f-publico", i.publico, 'maxlength="120"')) +
+        campo("f-link", "Página da ação" + OPC, entrada("f-link", i.link, 'maxlength="300" placeholder="https://"')) +
+        campo("f-contato", "Contato público" + OPC, entrada("f-contato", i.contato, 'maxlength="120"')) +
+        '<p class="ajuda inteiro">Só coloque um contato público se a pessoa autorizou.</p>' +
+        '</div>';
+    }
+    html += '<label class="marcar"><input type="checkbox" id="f-publicar"' + (i.publicar ? " checked" : "") + '> Mostrar no site</label>';
+    if (abaAtual !== "materiais") html += '<label class="marcar"><input type="checkbox" id="f-exemplo"' + (i.exemplo ? " checked" : "") + '> Marcar como exemplo (aparece com a etiqueta "Exemplo")</label>';
+    $("janela-corpo").innerHTML = html;
+    $("excluir").hidden = !item;
+    $("excluir").textContent = "Excluir"; delete $("excluir").dataset.confirmar;
+    $("erro-item").textContent = "";
+    $("janela-corpo").querySelectorAll("[data-conta]").forEach(function (s) {
+      var t = $(s.dataset.conta), f = function () { s.textContent = t.value.length; };
+      t.addEventListener("input", f); f();
+    });
+    $("janela").showModal();
+    $("f-titulo").focus();
+  }
+
+  function lerEditor() {
+    var v = function (id) { var el = $(id); return el ? el.value.trim() : ""; };
+    var marcado = function (id) { var el = $(id); return !!(el && el.checked); };
+    var d = { titulo: v("f-titulo"), tipo: v("f-tipo"), link: v("f-link"), publicar: marcado("f-publicar"), exemplo: marcado("f-exemplo") };
+    if (abaAtual === "materiais") { d.formato = v("f-formato"); d.detalhes = v("f-detalhes"); d.descricao = v("f-descricao"); d.comunidade = marcado("f-comunidade"); d.professores = marcado("f-professores"); d.saude = marcado("f-saude"); d.emBreve = marcado("f-emBreve"); }
+    else if (abaAtual === "noticias") { d.data = v("f-data"); d.dataTexto = v("f-dataTexto"); d.resumo = v("f-resumo"); d.local = v("f-local"); }
+    else { d.uf = v("f-uf"); d.cidade = v("f-cidade"); d.instituicao = v("f-instituicao"); d.descricao = v("f-descricao"); d.periodo = v("f-periodo"); d.publico = v("f-publico"); d.contato = v("f-contato"); d.atualizado = editando ? editando.atualizado : ""; }
+    return d;
+  }
+
+  $("form-item").addEventListener("submit", function (e) {
+    e.preventDefault();
+    ocupado($("salvar"), "Salvando…"); $("erro-item").textContent = "";
+    chamar("salvarItem", { tipo: abaAtual, linha: editando ? editando.linha : null, tituloOriginal: editando ? editando.titulo : "", dados: lerEditor() }).then(function (r) {
+      ocupado($("salvar"));
+      if (!r.ok) { $("erro-item").textContent = r.erro; return; }
+      $("janela").close(); aviso("Salvo."); carregar();
+    }).catch(function (e) { ocupado($("salvar")); $("janela").close(); tratarErro(e); });
+  });
+
+  $("excluir").addEventListener("click", function () {
+    var b = $("excluir");
+    if (!b.dataset.confirmar) { b.dataset.confirmar = "1"; b.textContent = "Confirmar exclusão"; return; }
+    b.disabled = true;
+    chamar("excluirItem", { tipo: abaAtual, linha: editando.linha, tituloOriginal: editando.titulo }).then(function () {
+      b.disabled = false; $("janela").close(); aviso("Excluído."); carregar();
+    }).catch(function (e) { b.disabled = false; $("janela").close(); tratarErro(e); });
+  });
+
+  $("novo").addEventListener("click", function () { abrirEditor(null); });
+  document.querySelectorAll("[data-fechar]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
+
+  // ---------- contatos e links ----------
+  function montarConfig() {
+    $("campos-config").innerHTML = dados.config.map(function (c, n) {
+      return '<div class="campo"><label for="c-' + n + '">' + esc(c.item) + '</label>' +
+        '<input type="text" id="c-' + n + '" data-item="' + esc(c.item) + '" value="' + esc(c.valor) + '">' +
+        '<p class="ajuda">' + esc(c.ajuda) + '</p></div>';
+    }).join("");
+  }
+  $("form-config").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = {};
+    $("campos-config").querySelectorAll("[data-item]").forEach(function (i) { v[i.dataset.item] = i.value.trim(); });
+    ocupado($("salvar-config"), "Salvando…");
+    chamar("salvarConfiguracoes", { valores: v }).then(function () {
+      ocupado($("salvar-config")); aviso("Contatos e links salvos."); carregar();
+    }).catch(function (e) { ocupado($("salvar-config")); tratarErro(e); });
+  });
+
+  // ---------- acessos (administradores) ----------
+  function carregarAcessos() {
+    $("lista-acessos").innerHTML = '<p class="carregando">Carregando…</p>';
+    chamar("listarAcessos").then(function (r) {
+      acessos = r.acessos; meuEmail = r.eu; listarAcessos();
+    }).catch(function (e) { $("lista-acessos").innerHTML = ""; tratarErro(e); });
+  }
+  function listarAcessos() {
+    var ordem = acessos.slice().sort(function (a, b) { return (b.ativo - a.ativo) || (a.papel === b.papel ? 0 : a.papel === "Administrador" ? -1 : 1) || a.nome.localeCompare(b.nome); });
+    $("lista-acessos").innerHTML = ordem.map(function (u) {
+      var et = '<span class="etiqueta ' + (u.papel === "Administrador" ? "vinho" : "") + '">' + esc(u.papel) + '</span>';
+      if (!u.ativo) et += ' <span class="etiqueta neutra">Bloqueado</span>';
+      else if (u.trocar) et += ' <span class="etiqueta neutra">Senha provisória</span>';
+      if (u.email === meuEmail) et += ' <span class="etiqueta verde">Você</span>';
+      return '<article class="item' + (u.ativo ? "" : " fora") + '">' +
+        '<div><div class="topo-item">' + et + '</div><h3>' + esc(u.nome) + '</h3>' +
+        '<p class="meta">' + esc(u.email) + ' · ' + quando(u.ultimo) + '</p></div>' +
+        '<div class="acoes"><button type="button" class="botao botao-leve" data-acesso="' + esc(u.email) + '">Editar</button></div></article>';
+    }).join("") || '<p class="vazio">Ninguém cadastrado ainda.</p>';
+    $("lista-acessos").querySelectorAll("[data-acesso]").forEach(function (b) {
+      b.addEventListener("click", function () { abrirAcesso(acessos.filter(function (u) { return u.email === b.dataset.acesso; })[0]); });
+    });
+  }
+
+  function abrirAcesso(u) {
+    editandoAcesso = u || null;
+    var proprio = u && u.email === meuEmail;
+    $("acesso-titulo").textContent = u ? "Editar acesso" : "Novo acesso";
+    $("a-nome").value = u ? u.nome : ""; $("a-email").value = u ? u.email : ""; $("a-email").readOnly = !!u;
+    $("a-papel").value = u ? u.papel : "Editor"; $("a-papel").disabled = !!proprio;
+    $("a-ativo").checked = u ? u.ativo : true;
+    $("campo-a-ativo").hidden = !u || proprio; $("campo-a-enviar").hidden = false; $("a-enviar").checked = true;
+    $("campo-a-senha").hidden = !u;
+    $("a-excluir").hidden = !u || proprio; $("a-excluir").textContent = "Excluir"; delete $("a-excluir").dataset.confirmar;
+    $("erro-acesso").textContent = "";
+    $("janela-acesso").showModal();
+    (u ? $("a-nome") : $("a-nome")).focus();
+  }
+  $("novo-acesso").addEventListener("click", function () { abrirAcesso(null); });
+
+  $("form-acesso").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = { nome: $("a-nome").value.trim(), email: $("a-email").value.trim(), papel: $("a-papel").value, ativo: $("a-ativo").checked, enviar: $("a-enviar").checked };
+    $("erro-acesso").textContent = "";
+    ocupado($("a-salvar"), "Salvando…");
+    var p = editandoAcesso ? chamar("alterarAcesso", { email: editandoAcesso.email, dados: d }) : chamar("criarAcesso", { dados: d });
+    p.then(function (r) {
+      ocupado($("a-salvar"));
+      if (!r.ok) { $("erro-acesso").textContent = r.erro; return; }
+      $("janela-acesso").close();
+      if (r.senha) mostrarProvisoria(d.nome, r.senha, r.enviado, d.email); else aviso("Acesso salvo.");
+      carregarAcessos();
+    }).catch(function (e) { ocupado($("a-salvar")); tratarErro(e); });
+  });
+
+  $("a-nova-senha").addEventListener("click", function () {
+    var u = editandoAcesso, b = $("a-nova-senha");
+    ocupado(b, "Gerando…");
+    chamar("novaSenha", { email: u.email, enviar: $("a-enviar").checked }).then(function (r) {
+      ocupado(b);
+      if (!r.ok) { $("erro-acesso").textContent = r.erro; return; }
+      $("janela-acesso").close(); mostrarProvisoria(u.nome, r.senha, r.enviado, u.email); carregarAcessos();
+    }).catch(function (e) { ocupado(b); tratarErro(e); });
+  });
+
+  $("a-excluir").addEventListener("click", function () {
+    var b = $("a-excluir");
+    if (!b.dataset.confirmar) { b.dataset.confirmar = "1"; b.textContent = "Confirmar exclusão"; return; }
+    b.disabled = true;
+    chamar("excluirAcesso", { email: editandoAcesso.email }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { $("erro-acesso").textContent = r.erro; return; }
+      $("janela-acesso").close(); aviso("Acesso excluído."); carregarAcessos();
+    }).catch(function (e) { b.disabled = false; tratarErro(e); });
+  });
+
+  function mostrarProvisoria(nome, senha, enviado, email) {
+    $("prov-texto").textContent = enviado
+      ? "Mandamos esta senha para " + email + ". Se o e-mail não chegar, passe a senha para " + nome + " por outro meio."
+      : "Passe esta senha para " + nome + " (" + email + ") por um meio seguro, como uma mensagem direta.";
+    $("prov-senha").textContent = senha;
+    $("prov-copiar").textContent = "Copiar";
+    $("janela-provisoria").showModal();
+  }
+  $("prov-copiar").addEventListener("click", function () {
+    var t = $("prov-senha").textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("prov-copiar").textContent = "Copiada"; }).catch(function () {
+      var r = document.createRange(); r.selectNodeContents($("prov-senha")); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+  });
+
+  // ---------- minha senha ----------
+  $("minha-senha").addEventListener("click", function () { $("form-senha").reset(); $("erro-senha").textContent = ""; $("janela-senha").showModal(); $("s-atual").focus(); });
+  $("form-senha").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nova = $("s-nova").value;
+    if (nova.length < 8) { $("erro-senha").textContent = "A senha nova precisa ter pelo menos 8 caracteres."; return; }
+    if (nova !== $("s-confirma").value) { $("erro-senha").textContent = "As duas senhas novas não são iguais."; return; }
+    ocupado($("s-salvar"), "Trocando…");
+    chamar("trocarSenha", { atual: $("s-atual").value, nova: nova }).then(function (r) {
+      ocupado($("s-salvar"));
+      if (!r.ok) { $("erro-senha").textContent = r.erro; return; }
+      guardarSessao(r.token, r.usuario); $("janela-senha").close(); aviso("Senha trocada.");
+    }).catch(function (e) { ocupado($("s-salvar")); tratarErro(e); });
+  });
+
+  // ---------- aviso ----------
+  var tempoAviso;
+  function aviso(t, ruim) {
+    var a = $("aviso"); a.textContent = t; a.className = "aviso" + (ruim ? " ruim" : ""); a.hidden = false;
+    clearTimeout(tempoAviso); tempoAviso = setTimeout(function () { a.hidden = true; }, 3500);
+  }
+
+  // ---------- demonstração (sem o endereço do serviço) ----------
+  function demo(p) {
+    var b = window.__demo || (window.__demo = {
+      trocar: true,
+      noticias: [{ linha: 2, publicar: true, tipo: "Notícia", data: "2026-10-07", dataTexto: "", titulo: "A Rebrapi ganha site", resumo: "O site reúne materiais para a população, para professores e para profissionais da saúde.", local: "", link: "", exemplo: false }],
+      iniciativas: [
+        { linha: 2, publicar: true, uf: "RN", cidade: "Natal", titulo: "Oficinas de prevenção em escolas", instituicao: "UFRN", tipo: "Extensão", descricao: "Atividades sobre higiene, água e alimentos com turmas do ensino fundamental.", periodo: "", publico: "", link: "", contato: "", atualizado: "10/2026", exemplo: true },
+        { linha: 3, publicar: false, uf: "SP", cidade: "São Paulo", titulo: "Ação recebida pelo formulário", instituicao: "USP", tipo: "Extensão", descricao: "Cadastro novo esperando revisão da equipe.", periodo: "2022-2025", publico: "Escolas", link: "", contato: "", atualizado: "10/2026", exemplo: false }],
+      materiais: [{ linha: 2, publicar: true, titulo: "Cartaz: seis hábitos de prevenção", descricao: "Para colar perto da pia, na sala de espera, no refeitório ou na sala de aula.", formato: "PDF", detalhes: "1 página · A4", link: "materiais/cartaz-prevencao-rebrapi.pdf", comunidade: true, professores: true, saude: true, emBreve: false }],
+      config: [{ item: "E-mail de contato", valor: "", ajuda: "Aparece no rodapé e na página Faça parte." }, { item: "Instagram (nome)", valor: "@re.bra.pi", ajuda: "Ex.: @rebrapi" }, { item: "Link do formulário de cadastro", valor: "cadastro/", ajuda: "Página de cadastro de ações e materiais." }],
+      acessos: [
+        { email: "voce@rebrapi.org", nome: "Você (demonstração)", papel: "Administrador", ativo: true, trocar: false, ultimo: new Date().toISOString() },
+        { email: "editora@rebrapi.org", nome: "Pessoa da Comissão de Mídias", papel: "Editor", ativo: true, trocar: true, ultimo: "" }]
+    });
+    var euDemo = { email: "voce@rebrapi.org", nome: "Você (demonstração)", papel: "Administrador", ativo: true, trocar: false };
+    var r = { ok: true };
+    switch (p.acao) {
+      case "entrar": r = { ok: true, token: "demo", usuario: euDemo, trocarSenha: b.trocar }; break;
+      case "trocarSenha": b.trocar = false; r = { ok: true, token: "demo", usuario: euDemo }; break;
+      case "carregar": r = JSON.parse(JSON.stringify(b)); r.usuario = euDemo; r.planilha = "#"; break;
+      case "listarAcessos": r = { ok: true, eu: euDemo.email, acessos: JSON.parse(JSON.stringify(b.acessos)) }; break;
+      case "criarAcesso": b.acessos.push({ email: p.dados.email, nome: p.dados.nome, papel: p.dados.papel, ativo: true, trocar: true, ultimo: "" }); r = { ok: true, senha: "Kp7mX-q4RtZ", enviado: p.dados.enviar }; break;
+      case "novaSenha": r = { ok: true, senha: "Hb3nW-u8YcP", enviado: p.enviar }; break;
+    }
+    return new Promise(function (ok) { setTimeout(function () { ok(r); }, 250); });
+  }
+
+  // ---------- início ----------
+  if (token && eu) { if (eu.trocar) mostrarTroca(); else abrirPainel(); }
+  else { mostrarTela("tela-entrada"); $("email").focus(); }
+</script>
+</body>
+</html>

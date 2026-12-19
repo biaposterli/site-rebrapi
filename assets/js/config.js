@@ -1,0 +1,18 @@
+// Dados de contato e links usados em todo o site.
+// Troque os valores entre colchetes pelos reais; o site atualiza todas as páginas sozinho.
+// Se a planilha "Rebrapi · Conteúdo do site" estiver compartilhada como leitura pública,
+// os valores preenchidos nela substituem os daqui.
+window.REBRAPI_CONFIG = {
+  planilhaId: "1nUOUs1tOYvLWi7YorPZkiDEVT5D-LCWrZJO4Ek_gYNc", // código da planilha (fica no link, entre /d/ e /edit)
+  email: "[contato@rebrapi.org]",
+  instagram: "[@rebrapi]",
+  instagramUrl: "https://www.instagram.com/",          // link do perfil
+  linkBoletim: "",        // link do formulário de inscrição no boletim (ex.: Google Forms)
+  linkParticipar: "",     // link do formulário para entrar na rede
+  linkCadastroIniciativa: "cadastro/", // página de cadastro de ações para o mapa
+  linkApresentacao: "",   // link do PDF da apresentação da rede (ex.: materiais/apresentacao-rebrapi.pdf)
+  linkEnviarMaterial: "cadastro/?aba=material", // página de envio de materiais
+  aviso: "",              // frase da faixa de aviso no topo das páginas (vazio = sem faixa)
+  avisoLink: "",          // link da faixa de aviso (opcional)
+  videoInstitucional: ""  // link de incorporação do vídeo (YouTube: https://www.youtube.com/embed/CODIGO)
+};
