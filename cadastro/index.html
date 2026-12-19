@@ -437,9 +437,12 @@
   </div>
 </footer>
 
+<script src="assets/js/config.js"></script>
 <script>
   // Cole aqui o mesmo endereço do serviço de dados usado em admin/index.html (termina em /exec).
   var API = "https://script.google.com/macros/s/AKfycbyCpEDxUvvpXhUvW4z5O2fyrbaxcYBOpm1SvzE5UMBGXClNKFiaQg9QnCaAcyteZerk/exec";
+  // Se o endereço não foi colado aqui, usa o de assets/js/config.js (um lugar só para o site todo).
+  if (/COLE_AQUI/.test(API) && window.REBRAPI_CONFIG && REBRAPI_CONFIG.api) API = REBRAPI_CONFIG.api;
 
   var DEMO = API.indexOf("COLE_AQUI") >= 0;
   var ESTADOS = [["AC","Acre"],["AL","Alagoas"],["AP","Amapá"],["AM","Amazonas"],["BA","Bahia"],["CE","Ceará"],["DF","Distrito Federal"],["ES","Espírito Santo"],["GO","Goiás"],["MA","Maranhão"],["MT","Mato Grosso"],["MS","Mato Grosso do Sul"],["MG","Minas Gerais"],["PA","Pará"],["PB","Paraíba"],["PR","Paraná"],["PE","Pernambuco"],["PI","Piauí"],["RJ","Rio de Janeiro"],["RN","Rio Grande do Norte"],["RS","Rio Grande do Sul"],["RO","Rondônia"],["RR","Roraima"],["SC","Santa Catarina"],["SP","São Paulo"],["SE","Sergipe"],["TO","Tocantins"]];

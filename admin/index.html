@@ -185,6 +185,7 @@
     </a>
     <nav>
       <a href="./" target="_blank" rel="noopener">Ver o site</a>
+      <a href="admin/editor.html" id="link-editor" hidden>Editar o site</a>
       <a id="link-planilha" href="#" target="_blank" rel="noopener" hidden>Planilha</a>
       <span class="quem" id="quem" hidden></span>
       <button type="button" id="minha-senha" hidden>Minha senha</button>
@@ -244,6 +245,7 @@
       <p class="olho">Área da equipe</p>
       <h1>Painel do site</h1>
       <p class="lead">O que você salva aqui aparece no site em poucos minutos. Itens com o botão <b>No site</b> desligado ficam guardados, mas escondidos.</p>
+      <p style="margin-top:16px"><a class="botao botao-primario" href="admin/editor.html">✎ Editar textos, fotos, páginas e design do site</a></p>
     </div>
     <div class="wrap abas" role="tablist">
       <button class="aba" role="tab" aria-selected="true" data-aba="iniciativas">Ações do mapa <span class="num" id="n-iniciativas">0</span><span class="num alerta" id="n-revisar" hidden></span></button>
@@ -376,9 +378,12 @@
 
 <div class="aviso" id="aviso" role="status" hidden></div>
 
+<script src="assets/js/config.js"></script>
 <script>
   // Cole aqui o endereço do serviço de dados (Apps Script → Implantar → URL do app da Web, termina em /exec).
   var API = "https://script.google.com/macros/s/AKfycbyCpEDxUvvpXhUvW4z5O2fyrbaxcYBOpm1SvzE5UMBGXClNKFiaQg9QnCaAcyteZerk/exec";
+  // Se o endereço não foi colado aqui, usa o de assets/js/config.js (um lugar só para o site todo).
+  if (/COLE_AQUI/.test(API) && window.REBRAPI_CONFIG && REBRAPI_CONFIG.api) API = REBRAPI_CONFIG.api;
 
   var DEMO = API.indexOf("COLE_AQUI") >= 0;
   var ESTADOS = [["AC","Acre"],["AL","Alagoas"],["AP","Amapá"],["AM","Amazonas"],["BA","Bahia"],["CE","Ceará"],["DF","Distrito Federal"],["ES","Espírito Santo"],["GO","Goiás"],["MA","Maranhão"],["MT","Mato Grosso"],["MS","Mato Grosso do Sul"],["MG","Minas Gerais"],["PA","Pará"],["PB","Paraíba"],["PR","Paraná"],["PE","Pernambuco"],["PI","Piauí"],["RJ","Rio de Janeiro"],["RN","Rio Grande do Norte"],["RS","Rio Grande do Sul"],["RO","Rondônia"],["RR","Roraima"],["SC","Santa Catarina"],["SP","São Paulo"],["SE","Sergipe"],["TO","Tocantins"]];
@@ -446,7 +451,7 @@
   function mostrarTela(qual) {
     ["tela-entrada", "tela-troca", "tela-painel"].forEach(function (id) { $(id).hidden = id !== qual; });
     var dentro = qual === "tela-painel";
-    $("sair").hidden = !dentro; $("minha-senha").hidden = !dentro; $("quem").hidden = !dentro;
+    $("sair").hidden = !dentro; $("minha-senha").hidden = !dentro; $("quem").hidden = !dentro; $("link-editor").hidden = !dentro;
     if (!dentro) $("link-planilha").hidden = true;
   }
 

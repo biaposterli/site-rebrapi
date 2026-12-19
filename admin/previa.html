@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-previa>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prévia · Editor do site</title>
+<script>document.write('<base href="' + location.pathname.replace(/admin\/[^\/]*$/, '') + '">');</script>
+<link rel="icon" href="assets/img/logos/rebrapi-colorido-sem-nome.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  /* Só no editor: mostra o que dá para clicar e editar. */
+  :root { --ed: #2563EB; --ed-claro: rgba(37, 99, 235, .12); }
+  [hidden] { display: none !important; }
+  .pagina[hidden] { display: none !important; }
+  /* painéis de abas aparecem todos, para poder editar */
+  [role="tabpanel"][hidden] { display: block !important; position: relative; margin-top: 28px; }
+  [role="tabpanel"][hidden]::before { content: "Conteúdo de uma aba"; display: block; font: 700 .75rem/1 system-ui, sans-serif; color: var(--ed); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  html { scroll-behavior: auto; }
+  body { cursor: default; }
+  a, button, summary { cursor: default; }
+  iframe { pointer-events: none; }
+
+  [data-bloco] { position: relative; }
+  [data-bloco]:hover { outline: 2px dashed rgba(37, 99, 235, .45); outline-offset: -2px; }
+  [data-bloco][data-sel-bloco] { outline: 3px solid var(--ed); outline-offset: -3px; }
+  [data-oculto] { opacity: .38; filter: grayscale(.8); }
+  [data-oculto]::after { content: "Oculta no site"; position: absolute; top: 10px; left: 10px; z-index: 5; background: #111; color: #fff; font: 700 .75rem/1 system-ui, sans-serif; padding: 6px 10px; border-radius: 6px; }
+
+  [data-bloco] [data-e]:hover { outline: 1px dashed var(--ed); outline-offset: 3px; cursor: text; }
+  [contenteditable="true"] { outline: 2px solid var(--ed) !important; outline-offset: 3px; background: var(--ed-claro); cursor: text; border-radius: 3px; }
+  [contenteditable="true"] a { pointer-events: none; }
+  img:hover, .foto-slot:hover { outline: 3px dashed var(--ed); outline-offset: 2px; cursor: pointer; }
+  [data-sel-img] { outline: 4px solid var(--ed) !important; outline-offset: 2px; }
+  [data-sel-item] { outline: 2px dotted var(--ed) !important; outline-offset: 4px; }
+  [data-cfg]:hover { outline: 1px dashed #999; cursor: help; }
+
+  /* conteúdo que vem da planilha (notícias, materiais, mapa): aqui fica vazio */
+  #app [id]:empty { min-height: 90px; border: 2px dashed var(--linha); border-radius: 12px; display: grid; place-items: center; }
+  #app [id]:empty::before { content: "Conteúdo automático (vem da planilha pelo painel)"; font: 500 .9rem system-ui, sans-serif; color: var(--texto-suave); padding: 16px; text-align: center; }
+
+  /* ferramentas por cima da prévia */
+  .ed-ui { position: absolute; z-index: 1000; font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .ed-barra { display: flex; gap: 2px; background: #111827; border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+  .ed-barra button { all: unset; box-sizing: border-box; color: #fff; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: 600 13px/1 system-ui, sans-serif; }
+  .ed-barra button:hover { background: rgba(255, 255, 255, .16); }
+  .ed-barra button:disabled { opacity: .35; cursor: default; background: none; }
+  .ed-barra .ed-rotulo { color: #9CA3AF; padding: 0 8px 0 6px; display: inline-flex; align-items: center; font-weight: 500; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  .ed-barra.item { background: var(--ed); }
+  .ed-mais { all: unset; position: absolute; z-index: 1000; box-sizing: border-box; background: var(--ed); color: #fff; height: 30px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 4px 14px rgba(37, 99, 235, .4); font: 700 13px/1 system-ui, sans-serif; white-space: nowrap; }
+  .ed-mais:hover { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
