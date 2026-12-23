@@ -10,12 +10,13 @@
 <meta property="og:image" content="assets/img/fotos/reuniao-fundacao-rebrapi.jpg">
 <meta name="theme-color" content="#214150">
 <link rel="icon" href="assets/img/logos/rebrapi-colorido-sem-nome.svg" type="image/svg+xml">
+<script>/* modo escuro antes de desenhar a página, para não piscar */try{var t=localStorage.getItem("rebrapi-tema");if(t==="escuro"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-tema","escuro")}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/style.css">
 <style>
   [hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}
   /* enquanto busca a versão publicada (só na primeira visita) */
-  .carregando-site #app:empty{min-height:100vh;display:grid;place-items:center}
-  .carregando-site #app:empty::before{content:"";width:34px;height:34px;border-radius:50%;border:3px solid rgba(33,65,80,.18);border-top-color:#8C2F2E;animation:gira .9s linear infinite}
+  html[data-tema=escuro]{background:#0E1F26}.carregando-site #app:empty{min-height:100vh;display:grid;place-items:center}
+  .carregando-site #app:empty::before{content:"";width:34px;height:34px;border-radius:50%;border:3px solid rgba(127,140,145,.35);border-top-color:#8C2F2E;animation:gira .9s linear infinite}
   @keyframes gira{to{transform:rotate(360deg)}}
 </style>
 </head>

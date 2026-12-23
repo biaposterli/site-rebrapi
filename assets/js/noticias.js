@@ -1,5 +1,5 @@
 (function () {
-  var itens = (window.REBRAPI_NOTICIAS || []).slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+  var itens = (window.REBRAPI_NOTICIAS || []).filter(function (n) { return !n.exemplo; }).sort(function (a, b) { return a.data < b.data ? 1 : -1; });
   var meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   var nomes = { evento: "Evento", noticia: "Notícia", publicacao: "Publicação", boletim: "Boletim" };
   var cores = { evento: "vinho", noticia: "", publicacao: "neutra", boletim: "verde" };
@@ -22,7 +22,7 @@
           (n.exemplo ? ' <span class="etiqueta neutra">Exemplo</span>' : '') + '</div>' +
           '<h3>' + esc(n.titulo) + '</h3>' +
           '<p>' + esc(n.resumo) + '</p>' +
-          '<p style="font-size:.9rem;color:var(--texto-suave)">' + (n.dataTexto ? '<span class="preencher">' + esc(n.dataTexto) + '</span>' : esc(p[2] + "/" + p[1] + "/" + p[0])) + (n.local ? " · " + esc(n.local) : "") + '</p>' +
+          '<p class="meta">' + (n.dataTexto ? esc(n.dataTexto) : esc(p[2] + "/" + p[1] + "/" + p[0])) + (n.local ? " · " + esc(n.local) : "") + '</p>' +
           (n.link ? '<a href="' + esc(n.link) + '">Saiba mais</a>' : '') +
         '</div></article>';
     }).join("");

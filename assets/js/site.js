@@ -43,15 +43,8 @@
     var et = n(tema.escalaTitulos, .6, 1.6, 1), esp = n(tema.espacoSecoes, 16, 200, 80);
     v.push("--raio:" + raio + "px", "--largura:" + larg + "px", "--et:" + et, "--esp:" + esp + "px");
     v.push("--fonte:" + pilha(tema.fonteTexto || "Outfit"), "--fonte-titulos:" + pilha(tema.fonteTitulos || tema.fonteTexto || "Outfit"));
-    var css = ":root{" + v.join(";") + "}" +
-      "body{font-size:" + tam + "px}" +
-      "h1,h2,h3,h4,.olho,.botao{font-family:var(--fonte-titulos)}" +
-      "h1{font-size:calc(clamp(2.2rem,5vw,3.6rem)*var(--et))}" +
-      ".heroi-home h1{font-size:calc(clamp(2.5rem,5.6vw,4.4rem)*var(--et))}" +
-      "h2{font-size:calc(clamp(1.7rem,3.4vw,2.5rem)*var(--et))}" +
-      "h3{font-size:calc(1.25rem*var(--et))}" +
-      ".secao{padding-block:var(--esp)}.secao.compacta{padding-block:calc(var(--esp)*.7)}" +
-      "@media (max-width:640px){.secao{padding-block:calc(var(--esp)*.7)}}";
+    // Os tamanhos, cantos e espaços vêm das variáveis do style.css; aqui só entram os valores escolhidos no editor.
+    var css = ":root{" + v.join(";") + "}" + "body{font-size:" + tam + "px}";
     var st = doc.getElementById("tema-site");
     if (!st) { st = doc.createElement("style"); st.id = "tema-site"; doc.head.appendChild(st); }
     st.textContent = css;
@@ -77,8 +70,12 @@
       '<header class="topo"><div class="wrap">' +
       '<a aria-label="' + esc(m.logoTopoAlt || "Página inicial") + ', página inicial" class="marca" href="#' + esc(inicio) + '">' +
       '<img alt="' + esc(m.logoTopoAlt || "") + '" height="33" src="' + esc(m.logoTopo || "") + '" data-marca="logoTopo"></a>' +
+      '<nav aria-label="Principal"><ul class="menu" id="menu">' + itens + "</ul></nav>" +
+      '<div class="topo-acoes">' +
+      '<button class="tema-botao" type="button" aria-pressed="false" aria-label="Ativar modo escuro" title="Modo claro ou escuro">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>' +
       '<button aria-controls="menu" aria-expanded="false" class="menu-botao" type="button">Menu</button>' +
-      '<nav aria-label="Principal"><ul class="menu" id="menu">' + itens + "</ul></nav></div></header>";
+      "</div></div></header>";
   }
 
   function montar(site, o) {
@@ -176,6 +173,42 @@
   function comLimite(p, ms) { return new Promise(function (ok, falha) { var t = setTimeout(function () { falha(new Error("demorou")); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); falha(e); }); }); }
   function valido(s) { return s && s.paginas && s.paginas.length && s.tema; }
 
+  // ---------- modo claro e escuro ----------
+  // Segue o aparelho até a pessoa escolher no botão do topo; a escolha fica guardada neste navegador.
+  var SOL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var LUA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  function escolhido() { try { return localStorage.getItem("rebrapi-tema"); } catch (e) { return null; } }
+  function aplicarModo(modo) {
+    var escuro = modo === "escuro";
+    if (escuro) document.documentElement.setAttribute("data-tema", "escuro"); else document.documentElement.removeAttribute("data-tema");
+    var bt = document.querySelector(".tema-botao");
+    if (bt) {
+      bt.setAttribute("aria-pressed", escuro ? "true" : "false");
+      bt.setAttribute("aria-label", escuro ? "Ativar modo claro" : "Ativar modo escuro");
+      bt.innerHTML = escuro ? SOL : LUA;
+    }
+    var cor = document.querySelector('meta[name="theme-color"]'); if (cor) cor.content = escuro ? "#0E1F26" : "#214150";
+  }
+  function modoAtual() {
+    var e = escolhido();
+    if (e === "escuro" || e === "claro") return e;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+  }
+  function ligarTema() {
+    aplicarModo(modoAtual());
+    var bt = document.querySelector(".tema-botao");
+    if (bt) bt.addEventListener("click", function () {
+      var novo = document.documentElement.getAttribute("data-tema") === "escuro" ? "claro" : "escuro";
+      try { localStorage.setItem("rebrapi-tema", novo); } catch (e) {}
+      aplicarModo(novo);
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var mudou = function () { if (!escolhido()) aplicarModo(modoAtual()); };
+      if (mq.addEventListener) mq.addEventListener("change", mudou); else if (mq.addListener) mq.addListener(mudou);
+    }
+  }
+
   // ---------- início (só no site público) ----------
   if (document.documentElement.hasAttribute("data-previa")) return; // a prévia do editor monta sozinha
 
@@ -189,6 +222,7 @@
 
   function terminar(site) {
     montar(site);
+    ligarTema();
     navegar();
     window.addEventListener("hashchange", navegar);
     document.documentElement.classList.remove("carregando-site");

@@ -2,7 +2,7 @@
   var alvo = document.getElementById("mapa");
   var painel = document.getElementById("painel");
   if (!alvo || !window.BRASIL_ESTADOS) return;
-  var dados = window.REBRAPI_INICIATIVAS || [];
+  var dados = (window.REBRAPI_INICIATIVAS || []).filter(function (d) { return !d.exemplo; }); // exemplos ficam só na planilha
   var tipos = { extensao: "Extensão", pesquisa: "Pesquisa" };
   var filtroTipo = "todos";
   var ufAtiva = null;
